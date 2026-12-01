@@ -5,6 +5,7 @@ import { config, ROOT } from "./config.js";
 import { createClient } from "./telegraph.js";
 import { verifyClaim, listRecords, InputError } from "./verify.js";
 import { tokenMatches, startupProblem } from "./auth.js";
+import { listFollowUps, followUpRecords, loadRecord, validRecordId } from "./followup.js";
 
 const problem = startupProblem(config);
 if (problem) {
@@ -100,6 +101,31 @@ const server = createServer(async (req, res) => {
           emit({ type: "error", error: err.message, chargedAnything: err instanceof InputError ? false : undefined });
         }
         return res.end();
+      } finally {
+        busy = false;
+      }
+    }
+
+    const fu = url.pathname.match(/^\/api\/followups\/([^/]+)$/);
+    if (req.method === "GET" && fu) {
+      if (!validRecordId(fu[1])) return send(res, 400, { error: "invalid record id" });
+      return send(res, 200, listFollowUps(fu[1]));
+    }
+
+    if (req.method === "POST" && url.pathname === "/api/followup") {
+      if (!tokenMatches(req.headers["x-access-token"], config.accessToken)) {
+        return send(res, 401, { error: "A valid access token is required to buy a price. Saved records are still viewable.", authRequired: true, chargedAnything: false });
+      }
+      if (!client) return send(res, 503, { error: clientError || "client unavailable" });
+      if (busy) return send(res, 429, { error: "Another purchase is already running. Try again in a moment." });
+      const { id } = await readJson(req);
+      const record = loadRecord(id);
+      if (!record) return send(res, 404, { error: "record not found", chargedAnything: false });
+      busy = true;
+      try {
+        const out = await followUpRecords(client, [record]);
+        if (!out.entries.length) return send(res, 422, { error: out.skipped[0]?.reason || "could not measure", chargedAnything: out.purchases.some((p) => p.ok) });
+        return send(res, 200, out.entries[0]);
       } finally {
         busy = false;
       }

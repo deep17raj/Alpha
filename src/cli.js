@@ -1,8 +1,9 @@
 import { parseArgs } from "node:util";
 import { config, INTENTS } from "./config.js";
 import { createClient } from "./telegraph.js";
-import { verifyClaim, InputError, validateInput } from "./verify.js";
+import { verifyClaim, InputError, validateInput, listRecords } from "./verify.js";
 import { replayDecision } from "./replay.js";
+import { followUpRecords, loadRecord } from "./followup.js";
 import { readFileSync } from "node:fs";
 
 const USAGE = `Alpha Intelligence: autonomous pre-trade claim verification (Telegraph testnet)
@@ -12,7 +13,32 @@ const USAGE = `Alpha Intelligence: autonomous pre-trade claim verification (Tele
   node src/cli.js quote  --claim "<text>" --ticker NVDA     (free: shows the price of each leg, pays nothing)
   node src/cli.js replay records/<file>.json                (free: re-derives the decision from the stored evidence
                                                              and re-checks every signal hash against the node)
+  node src/cli.js followup [--min-hours 1] [--record <id>]  (buys the current price once per ticker, about $0.01 each, and
+                                                             records the measured price change since each decision)
 `;
+
+async function followup(args) {
+  const { values } = parseArgs({ args, options: { "min-hours": { type: "string" }, record: { type: "string" } } });
+  const minHours = Number(values["min-hours"] ?? 0);
+  let records = listRecords(1000);
+  if (values.record) {
+    const one = loadRecord(values.record);
+    if (!one) throw new Error(`No record with id ${values.record}`);
+    records = [one];
+  }
+  const client = createClient();
+  const { entries, skipped, purchases } = await followUpRecords(client, records, { minHours });
+  console.log("\nPrice purchases (auto-routed, receipted):");
+  for (const p of purchases) console.log(`  ${p.ok ? "[ok ]" : "[FAIL]"} ${p.ticker}  ${p.ok ? `$${p.priceUsd} via ${p.miner} ($${p.costUsd})` : p.error}`);
+  console.log("\nMeasured price change since each decision (not evidence of edge):");
+  for (const e of entries.sort((a, b) => a.decisionAt.localeCompare(b.decisionAt))) {
+    const dir = e.inClaimedDirection === null ? (e.direction && e.movePct === 0 ? "  no change" : "") : e.inClaimedDirection ? `  moved with the claimed direction (${e.direction})` : `  moved against the claimed direction (${e.direction})`;
+    console.log(`  ${e.ticker.padEnd(5)} ${e.decision.padEnd(6)} $${e.decisionPriceUsd} -> $${e.measuredPriceUsd}  ${e.movePct > 0 ? "+" : ""}${e.movePct}%  after ${e.hoursElapsed} h${dir}`);
+    console.log(`        decision price: ${e.decisionMarket.label}; measured price: ${e.measuredMarket.label}`);
+  }
+  if (skipped.length) { console.log("\nSkipped:"); for (const s of skipped) console.log(`  ${s.id.slice(0, 23)}: ${s.reason}`); }
+  console.log(`\n${entries.length} follow-up(s) saved to followups/. Holidays are not accounted for.\n`);
+}
 
 async function replay(file) {
   const record = JSON.parse(readFileSync(file, "utf8"));
@@ -58,11 +84,12 @@ function printRecord(r) {
 
 async function main() {
   const [cmd, ...rest] = process.argv.slice(2);
-  if (!cmd || !["verify", "quote", "replay"].includes(cmd)) {
+  if (!cmd || !["verify", "quote", "replay", "followup"].includes(cmd)) {
     console.log(USAGE);
     process.exitCode = cmd ? 1 : 0;
     return;
   }
+  if (cmd === "followup") return followup(rest);
   if (cmd === "replay") {
     if (!rest[0]) throw new Error("Usage: node src/cli.js replay records/<file>.json");
     return replay(rest[0]);

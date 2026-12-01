@@ -51,6 +51,19 @@ export function pricedInCheck({ priceUsd, refPrice, direction, threshold }) {
  * legs.event     = { ok, outcome }   (EVENT_OUTCOME_RESOLUTION_GENERAL: yes | no | unresolved)
  * legs.price     = { ok, priceUsd }  (STOCK_PRICE_US_EQUITY)
  */
+// Reports whether the two judgment sources point the same way. It is informational only and
+// never feeds back into the decision, so existing records keep reproducing.
+export function sourceAgreement(verdict, outcome) {
+  const claim = !verdict ? "none" : SUPPORTED.has(verdict) ? "supports" : UNSUPPORTED.has(verdict) ? "disputes" : "neutral";
+  const event = outcome === "yes" ? "supports" : outcome === "no" ? "disputes" : outcome === "unresolved" ? "neutral" : "none";
+  const takesSide = (s) => s === "supports" || s === "disputes";
+  let status;
+  if (takesSide(claim) && takesSide(event)) status = claim === event ? "agree" : "conflict";
+  else if (takesSide(claim) || takesSide(event)) status = "partial";
+  else status = "insufficient";
+  return { status, factCheck: claim, event };
+}
+
 export function decide({ legs, refPrice, direction, threshold = DEFAULT_PRICED_IN_THRESHOLD }) {
   const reasons = [];
   const verdict = legs.factCheck?.ok ? normaliseVerdict(legs.factCheck.verdict) : null;
@@ -62,7 +75,7 @@ export function decide({ legs, refPrice, direction, threshold = DEFAULT_PRICED_I
     threshold,
   });
   const support = verdict ? VERDICT_SUPPORT[verdict] : 0;
-  const base = { support, verdict, outcome, pricedIn };
+  const base = { support, verdict, outcome, pricedIn, agreement: sourceAgreement(verdict, outcome) };
 
   const why = (leg) => (leg?.error ? ` (${leg.error})` : "");
   if (!legs.factCheck?.ok) reasons.push(`Fact-check unavailable${why(legs.factCheck)}, so the claim is unverified.`);

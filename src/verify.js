@@ -187,7 +187,7 @@ export async function verifyClaim(client, rawInput, { sequential = false, checkS
     networkLabel: cfg.networkLabel,
     input,
     decision: { action: decision.decision, confidence: decision.confidence, reasons: decision.reasons },
-    signals: { verdict: decision.verdict, outcome: decision.outcome, support: decision.support, pricedIn: decision.pricedIn },
+    signals: { verdict: decision.verdict, outcome: decision.outcome, support: decision.support, pricedIn: decision.pricedIn, agreement: decision.agreement },
     evidence,
     cost: { totalUsd: Math.round(totalUsd * 1e6) / 1e6, totalUusdc, maxAmountPerPayment: cfg.maxAmountPerPayment },
     disclosure: { legsAnsweredByAuthorsMiner: evidence.filter((e) => e.ownMiner).length, routing: "automatic (no miner pinning)" },

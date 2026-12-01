@@ -1,0 +1,36 @@
+[
+  {
+    "recordId": "2026-12-01T08-46-19-124Z-0fb2aa",
+    "ticker": "NVDA",
+    "decision": "WAIT",
+    "direction": "up",
+    "decisionAt": "2026-12-01T08:46:14.000Z",
+    "decisionPriceUsd": 152.55,
+    "decisionMarket": {
+      "open": false,
+      "label": "US market closed, price is the last close"
+    },
+    "measuredAt": "2026-12-01T12:46:15.451Z",
+    "measuredPriceUsd": 152.55,
+    "measuredMarket": {
+      "open": false,
+      "label": "US market closed, price is the last close"
+    },
+    "hoursElapsed": 4,
+    "movePct": 0,
+    "inClaimedDirection": null,
+    "miner": {
+      "id": "40008",
+      "name": "CNBC Quote AAPL"
+    },
+    "signalHash": "0xf11f0a6495d014dafb4c6df62839689e745ac622dbe81a1885ff69eb9916f7f2",
+    "costUsd": 0.01,
+    "receipt": {
+      "receiptHash": "0x335859340aa0025f11c94d35c026fb74b9a2e2ad3d8ec7e73acbe880c4ad1920",
+      "txHash": "0xf699a5d5ed653a048f1668534025c677d1a5f6cad3219c4a0bc637537301fb67",
+      "amountUusdc": "10000",
+      "chain": "eip155:84532",
+      "timestamp": 1796129175
+    }
+  }
+]

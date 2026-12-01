@@ -1,0 +1,36 @@
+[
+  {
+    "recordId": "2026-11-29T19-51-38-831Z-8f26ef",
+    "ticker": "MSFT",
+    "decision": "WAIT",
+    "direction": null,
+    "decisionAt": "2026-11-29T19:51:17.000Z",
+    "decisionPriceUsd": 492.85,
+    "decisionMarket": {
+      "open": false,
+      "label": "weekend, price is Friday's close"
+    },
+    "measuredAt": "2026-12-01T12:46:14.920Z",
+    "measuredPriceUsd": 487.2,
+    "measuredMarket": {
+      "open": false,
+      "label": "US market closed, price is the last close"
+    },
+    "hoursElapsed": 40.92,
+    "movePct": -1.15,
+    "inClaimedDirection": null,
+    "miner": {
+      "id": "40008",
+      "name": "CNBC Quote AAPL"
+    },
+    "signalHash": "0x037c6e76e4a90cccf88af880611bc768926dd582a92013278a6e3f3e4acdbd19",
+    "costUsd": 0.01,
+    "receipt": {
+      "receiptHash": "0x1b94b3169e21fdce2521e972f303899df7358388d96b3c190c3bd14dc07e5f1d",
+      "txHash": "0xc87f7be98ac9095a3bdd20b9462a84088dc6dccaa219b28b8924c0871ad2ad4c",
+      "amountUusdc": "10000",
+      "chain": "eip155:84532",
+      "timestamp": 1796129174
+    }
+  }
+]

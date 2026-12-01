@@ -1,0 +1,36 @@
+[
+  {
+    "recordId": "2026-12-01T08-46-29-694Z-be612c",
+    "ticker": "AAPL",
+    "decision": "WAIT",
+    "direction": "up",
+    "decisionAt": "2026-12-01T08:46:25.000Z",
+    "decisionPriceUsd": 354,
+    "decisionMarket": {
+      "open": false,
+      "label": "US market closed, price is the last close"
+    },
+    "measuredAt": "2026-12-01T12:46:17.762Z",
+    "measuredPriceUsd": 354,
+    "measuredMarket": {
+      "open": false,
+      "label": "US market closed, price is the last close"
+    },
+    "hoursElapsed": 4,
+    "movePct": 0,
+    "inClaimedDirection": null,
+    "miner": {
+      "id": "40008",
+      "name": "CNBC Quote AAPL"
+    },
+    "signalHash": "0x2adcddd43df5ba73b900d77add8dfa97990d0fd2ffc1bca3c45be65ea0d83a9e",
+    "costUsd": 0.01,
+    "receipt": {
+      "receiptHash": "0xbbda125e83d96b669860f995cc5a6aeaacef6d0864a37d5526014f183fe51b78",
+      "txHash": "0xc87f7be98ac9095a3bdd20b9462a84088dc6dccaa219b28b8924c0871ad2ad4c",
+      "amountUusdc": "10000",
+      "chain": "eip155:84532",
+      "timestamp": 1796129177
+    }
+  }
+]

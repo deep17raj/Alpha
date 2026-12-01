@@ -1,0 +1,36 @@
+[
+  {
+    "recordId": "2026-11-29T19-53-38-339Z-d6a345",
+    "ticker": "TSLA",
+    "decision": "IGNORE",
+    "direction": "down",
+    "decisionAt": "2026-11-29T19:53:28.000Z",
+    "decisionPriceUsd": 400,
+    "decisionMarket": {
+      "open": false,
+      "label": "weekend, price is Friday's close"
+    },
+    "measuredAt": "2026-12-01T12:46:16.765Z",
+    "measuredPriceUsd": 413.73,
+    "measuredMarket": {
+      "open": false,
+      "label": "US market closed, price is the last close"
+    },
+    "hoursElapsed": 40.88,
+    "movePct": 3.43,
+    "inClaimedDirection": false,
+    "miner": {
+      "id": "40008",
+      "name": "CNBC Quote AAPL"
+    },
+    "signalHash": "0xb46d3fdd792814c43248375ef3f6ba6762eaa63fee4b873be666bfa0eab38add",
+    "costUsd": 0.01,
+    "receipt": {
+      "receiptHash": "0x359a2a304a9ad7fe123239436112cfd5d9b8fc05005634086ba9950b8bb5ff62",
+      "txHash": "0xa5e180d6b9f3bef9a1c7c71943357574f4709082c497c435c3a9e6f48d6536f0",
+      "amountUusdc": "10000",
+      "chain": "eip155:84532",
+      "timestamp": 1796129176
+    }
+  }
+]

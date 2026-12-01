@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { decide, pricedInCheck, normaliseVerdict } from "../src/decision.js";
+import { decide, pricedInCheck, normaliseVerdict, sourceAgreement } from "../src/decision.js";
 
 const ok = (extra) => ({ ok: true, ...extra });
 const legs = ({ verdict = "True", outcome = "unresolved", priceUsd = 100 } = {}) => ({
@@ -13,6 +13,30 @@ test("substantiated, unresolved, not repriced -> ACT with high confidence", () =
   const d = decide({ legs: legs({ verdict: "True", outcome: "unresolved", priceUsd: 101 }), refPrice: 100 });
   assert.equal(d.decision, "ACT");
   assert.ok(d.confidence >= 0.8, `confidence ${d.confidence}`);
+});
+
+test("source agreement is classified from the two judgment legs", () => {
+  const a = (v, o) => sourceAgreement(v, o).status;
+  assert.equal(a("true", "yes"), "agree");
+  assert.equal(a("false", "no"), "agree");
+  assert.equal(a("true", "no"), "conflict");
+  assert.equal(a("false", "yes"), "conflict");
+  assert.equal(a("unverified", "yes"), "partial");
+  assert.equal(a("true", "unresolved"), "partial");
+  assert.equal(a(null, "no"), "partial");
+  assert.equal(a("unverified", "unresolved"), "insufficient");
+  assert.equal(a(null, null), "insufficient");
+});
+
+test("source agreement is informational: it never changes the decision", () => {
+  // Same evidence as the existing ACT / IGNORE tests: action and confidence must be unchanged.
+  const act = decide({ legs: legs({ verdict: "True", outcome: "yes", priceUsd: 101 }), refPrice: 100 });
+  assert.equal(act.decision, "ACT");
+  assert.equal(act.agreement.status, "agree");
+  const conflict = decide({ legs: legs({ verdict: "True", outcome: "no" }) });
+  assert.equal(conflict.agreement.status, "conflict");
+  assert.equal(conflict.decision, "IGNORE");
+  assert.equal(conflict.confidence, 0.85);
 });
 
 test("confidence never claims certainty", () => {

@@ -43,6 +43,7 @@ export const config = {
   accessToken: process.env.ACCESS_TOKEN || "",
   allowOpen: process.env.ALLOW_PUBLIC_WITHOUT_TOKEN === "1",
   recordsDir: join(ROOT, "records"),
+  followupsDir: join(ROOT, "followups"),
   networkLabel: NETWORK_LABELS[network] || network,
 };
 

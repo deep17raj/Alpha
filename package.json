@@ -14,7 +14,8 @@
     "verify": "node src/cli.js verify",
     "serve": "node src/server.js",
     "test": "node --test \"test/*.test.js\"",
-    "replay": "node src/cli.js replay"
+    "replay": "node src/cli.js replay",
+    "followup": "node src/cli.js followup"
   },
   "license": "MIT",
   "dependencies": {

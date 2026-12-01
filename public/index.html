@@ -192,6 +192,15 @@ footer{padding:0 40px 30px;color:var(--soft);font-size:12px;display:flex;gap:6px
 @media(max-width:900px){footer{padding:0 16px 30px}}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,24px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;transition:.25s;display:flex;gap:8px;align-items:center;z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.agree{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.pi-note{margin-top:10px;font-size:11.5px;color:var(--soft)}
+.fu+.fu{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.fu-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fu-move{font-size:24px;font-weight:750;letter-spacing:-.02em}
+.fu-px{font:13px var(--mono);color:var(--muted)}
+.fu-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.fu-note,.fu-foot{font-size:12.5px;color:var(--muted);margin:0}
+.fu-foot{margin-top:14px;font-size:11.5px;color:var(--soft)}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -388,7 +397,77 @@ function headline(r) {
   if (r.signals?.outcome === "no") return "The underlying event is reported as not having happened.";
   return "The claim is not substantiated.";
 }
-function pricedBar(p) {
+/* US regular hours (09:30-16:00 New York). The price intent returns no as-of time, so we tag the purchase time. Holidays ignored. */
+function usMarket(ms) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date(ms));
+  const g = (t) => parts.find((p) => p.type === t)?.value, wk = g("weekday"), mins = (Number(g("hour")) % 24) * 60 + Number(g("minute"));
+  const weekend = wk === "Sat" || wk === "Sun", open = !weekend && mins >= 570 && mins < 960;
+  return { open, label: open ? "US market open" : weekend ? "weekend, price is Friday's close" : "US market closed, price is the last close" };
+}
+const utcStamp = (iso) => new Date(iso).toUTCString().slice(5, 22) + " UTC";
+function priceNote(r) {
+  const ts = Number(r.evidence?.find((e) => e.leg === "price")?.receipt?.timestamp);
+  if (!ts) return null;
+  const s = usMarket(ts * 1000);
+  return s.open ? "Price bought while US markets were open." : "Price bought: " + s.label + ". The price intent returns no as-of time.";
+}
+const AGREE = {
+  agree: ["ok", "Sources agree", "The fact-check and the event result point the same way."],
+  conflict: ["bad", "Sources conflict", "The fact-check and the event result disagree. The decision rules resolve a conflict toward IGNORE."],
+  partial: ["warn", "One source took a side", "The other was neutral or unavailable, so nothing corroborates it."],
+  insufficient: ["", "No source took a side", "Both were neutral or unavailable."],
+};
+function agreementOf(r) {
+  if (r.signals?.agreement?.status) return r.signals.agreement.status;
+  const v = String(r.signals?.verdict || "").toLowerCase(), o = r.signals?.outcome;
+  const c = !v ? "none" : ["true", "mostly true"].includes(v) ? "s" : ["misleading", "mostly false", "false"].includes(v) ? "d" : "n";
+  const e = o === "yes" ? "s" : o === "no" ? "d" : "n";
+  const side = (x) => x === "s" || x === "d";
+  return side(c) && side(e) ? (c === e ? "agree" : "conflict") : side(c) || side(e) ? "partial" : "insufficient";
+}
+function agreementRow(r) {
+  const [cls, title, text] = AGREE[agreementOf(r)];
+  return h("div", { class: "agree" }, h("span", { class: "tag " + cls }, title), h("span", {}, text));
+}
+function followRow(e) {
+  const dir = e.inClaimedDirection === null ? (e.direction && e.movePct === 0 ? "no change" : null) : e.inClaimedDirection ? "with the claimed direction (" + e.direction + ")" : "against the claimed direction (" + e.direction + ")";
+  const url = CFG.explorerTx && e.receipt?.txHash ? CFG.explorerTx + encodeURIComponent(e.receipt.txHash) : null;
+  return h("div", { class: "fu" },
+    h("div", { class: "fu-top" }, h("span", { class: "fu-move" }, (e.movePct > 0 ? "+" : "") + e.movePct + "%"), h("span", { class: "fu-px" }, usd(e.decisionPriceUsd, 2) + " → " + usd(e.measuredPriceUsd, 2)), dir ? h("span", { class: "tag" }, dir) : null),
+    h("div", { class: "fu-meta" }, "Decision price: " + utcStamp(e.decisionAt) + " · " + e.decisionMarket.label),
+    h("div", { class: "fu-meta" }, "Measured price: " + utcStamp(e.measuredAt) + " · " + e.measuredMarket.label + " · " + e.hoursElapsed + " h later"),
+    h("div", { class: "fu-meta" }, "Bought via " + (e.miner?.name || "miner") + " · signal ", h("span", { class: "mono" }, short(e.signalHash, 8, 6)), url ? h("a", { class: "lnk", href: url, target: "_blank", rel: "noopener noreferrer", style: "margin-left:8px" }, "settlement", icon("ext")) : null));
+}
+function followCard(r) {
+  const body = h("div", {}, h("p", { class: "fu-note" }, "Loading…"));
+  const card = h("div", { class: "card pad" }, h("div", { class: "sec-t" }, "Price change since this decision"), body);
+  const canPrice = r.evidence?.some((e) => e.leg === "price" && e.ok);
+  async function load(msg) {
+    let list = []; try { const res = await fetch("/api/followups/" + encodeURIComponent(r.id)); if (res.ok) list = await res.json(); } catch {}
+    body.replaceChildren();
+    if (!list.length) body.append(h("p", { class: "fu-note" }, canPrice ? "Not measured yet. One receipted price purchase shows how far the stock has moved since this decision." : "This record has no decision-time price to compare against."));
+    else for (const e of list.slice(-3).reverse()) body.append(followRow(e));
+    if (canPrice) {
+      const b = h("button", { class: "btn", type: "button", style: "margin-top:12px" }, icon("timer"), "Measure price change now (about $0.01)");
+      b.onclick = async () => {
+        b.disabled = true; b.replaceChildren(h("span", { class: "spin" }), "Buying price…");
+        try {
+          const tok = $("token").value.trim();
+          const res = await fetch("/api/followup", { method: "POST", headers: { "Content-Type": "application/json", ...(tok ? { "X-Access-Token": tok } : {}) }, body: JSON.stringify({ id: r.id }) });
+          const j = await res.json().catch(() => ({}));
+          if (res.status === 401) { $("tokenRow").classList.remove("hide"); $("token").focus(); }
+          if (!res.ok) throw new Error(j.error || "Request failed (" + res.status + ")");
+          loadConfig(); await load();
+        } catch (e) { await load(); body.append(h("div", { class: "err show" }, icon("alert"), e.message)); }
+      };
+      body.append(b);
+    }
+    body.append(h("p", { class: "fu-foot" }, "A measured price change, not evidence of edge: one observation, US holidays are not modelled, and the price intent returns no as-of time, so each price is tagged with whether US regular hours were open."));
+  }
+  load();
+  return card;
+}
+function pricedBar(p, note) {
   if (!p || !p.checked) return null;
   const max = Math.max(10, Math.abs(p.movePct) * 1.25), thr = p.thresholdPct;
   const pos = (v) => 50 + (v / (2 * max)) * 100;
@@ -397,7 +476,8 @@ function pricedBar(p) {
   return h("div", { class: "pi" },
     h("div", { class: "cap" }, h("span", {}, "Price vs reference ", h("b", {}, usd(p.refPrice, 2)), " → ", h("b", {}, usd(p.priceUsd, 2))), h("span", {}, h("b", {}, (p.movePct > 0 ? "+" : "") + p.movePct + "%"), " (threshold ±" + thr + "%)")),
     h("div", { class: "track" }, h("div", { class: "zone", style: `left:0;width:${pos(-thr)}%` }), h("div", { class: "zone", style: `left:${pos(thr)}%;right:0` }), mark),
-    h("div", { class: "ticks" }, h("span", {}, "-" + max.toFixed(0) + "%"), h("span", {}, "0%"), h("span", {}, "+" + max.toFixed(0) + "%")));
+    h("div", { class: "ticks" }, h("span", {}, "-" + max.toFixed(0) + "%"), h("span", {}, "0%"), h("span", {}, "+" + max.toFixed(0) + "%")),
+    note ? h("div", { class: "pi-note" }, note) : null);
 }
 const VCOL = { true: "var(--act)", "mostly true": "var(--act)", mixed: "var(--wait)", unverified: "var(--wait)", misleading: "var(--ign)", "mostly false": "var(--ign)", false: "var(--ign)", yes: "var(--act)", no: "var(--ign)", unresolved: "var(--wait)" };
 function evidenceCard(e) {
@@ -420,6 +500,7 @@ function evidenceCard(e) {
   item("Cost and latency", usd(e.costUsd), e.durationMs ? h("span", { style: "color:var(--muted)" }, "· " + (e.durationMs / 1000).toFixed(1) + " s") : "");
   if (e.signalHash) item("Signal hash", h("span", { class: "mono" }, short(e.signalHash)), copyBtn(e.signalHash, "Signal hash copied"),
     e.signalVerified === null ? "" : h("span", { class: "tag " + (e.signalVerified ? "ok" : "bad") }, icon(e.signalVerified ? "tick" : "x"), e.signalVerified ? "verified" : "not verified"));
+  if (e.leg === "price" && Number(e.receipt?.timestamp)) { const ms = Number(e.receipt.timestamp) * 1000; item("Price as of", utcStamp(new Date(ms).toISOString()), h("span", { style: "color:var(--muted)" }, "· " + usMarket(ms).label)); }
   if (e.receipt?.receiptHash) item("Receipt", h("span", { class: "mono" }, short(e.receipt.receiptHash)), copyBtn(e.receipt.receiptHash, "Receipt hash copied"));
   if (e.receipt?.txHash) {
     const url = CFG.explorerTx ? CFG.explorerTx + encodeURIComponent(e.receipt.txHash) : null;
@@ -465,9 +546,9 @@ function render(r) {
     h("div", { class: "stats" }, h("span", { class: "stat" }, icon("coins"), "Cost " + usd(r.cost.totalUsd)), h("span", { class: "stat" }, icon("timer"), (r.latencyMs / 1000).toFixed(1) + " s"),
       h("span", { class: "stat" }, icon("lock"), "Trades executed: " + (r.tradesExecuted ? "yes" : "none")), h("span", { class: "stat" }, icon("globe"), r.networkLabel)));
   const why = h("div", { class: "card pad dec-ctx " + a, style: "--a:var(--" + (a === "ACT" ? "act" : a === "WAIT" ? "wait" : "ign") + ")" },
-    h("div", { class: "sec-t" }, "Why this decision"), h("ul", { class: "reasons" }, r.decision.reasons.map(reasonRow)), pricedBar(r.signals?.pricedIn),
+    h("div", { class: "sec-t" }, "Why this decision"), h("ul", { class: "reasons" }, r.decision.reasons.map(reasonRow)), agreementRow(r), pricedBar(r.signals?.pricedIn, priceNote(r)),
     h("div", { class: "acts" }, h("button", { class: "btn", type: "button", onclick: () => copy(summaryText(r), "Summary copied") }, icon("copy"), "Copy summary"), h("button", { class: "btn", type: "button", onclick: () => download(r) }, icon("download"), "Download audit JSON")));
-  const left = h("div", { class: "col" }, dec, why);
+  const left = h("div", { class: "col" }, dec, why, followCard(r));
   const tm = timing(r); if (tm) left.append(h("div", { class: "card pad" }, h("div", { class: "sec-t" }, "Response time"), h("p", { style: "color:var(--muted);font-size:12.5px;margin:-4px 0 14px" }, "The three purchases run in parallel. Each bar is that leg's measured response time."), tm));
   const right = h("div", {}, h("div", { class: "sec-t" }, "Evidence purchased through Telegraph"), r.evidence.map(evidenceCard));
   if (r.disclosure?.legsAnsweredByAuthorsMiner > 0) right.append(h("div", { class: "err show info" }, icon("alert"), `${r.disclosure.legsAnsweredByAuthorsMiner} leg(s) were answered by a miner operated by this app's authors (disclosed).`));

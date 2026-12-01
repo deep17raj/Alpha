@@ -26,6 +26,8 @@ All three are requested in parallel with `POST /engine/v1/ask` using `intent` + 
 
 The logic lives in [`src/decision.js`](src/decision.js) and is covered by unit tests. The priced-in check needs a reference price you supply (the price before the news); without it the check is skipped, confidence is reduced, and the record says so.
 
+**Source agreement (informational).** Each record also reports whether the fact-check and the event result point the same way: `agree`, `conflict`, `partial` (one source took a side) or `insufficient`. It is stored under `signals.agreement` and shown in the UI so disagreement between sources is visible, as Mission 05 asks. It never changes the decision: a conflict already resolves to IGNORE under rules 1 and 2, and a test confirms that action and confidence are unchanged.
+
 ## Quick start
 
 Requires Node.js 20 or newer.
@@ -44,6 +46,7 @@ npm run quote -- --claim "Nvidia announced a major multi-year data center supply
 npm run verify -- --claim "Nvidia announced a major multi-year data center supply deal this morning" --ticker NVDA --ref-price 120
 npm run serve                                     # web UI at http://127.0.0.1:8787
 npm run replay -- records/<file>.json             # free: reproduce any saved decision (see "Reproduce a decision for free")
+npm run followup                                  # about $0.01 per ticker: measure the price change since each decision
 ```
 
 A verification costs about **$0.03** (three asks at about $0.01 each) and takes roughly 10 to 45 seconds depending on the miners (the fact-check leg is usually the slowest).
@@ -74,6 +77,7 @@ Set `--ref-price` about 6% below the live price to see the **IGNORE (already pri
 - Decision card with a confidence ring, the reasons, and a priced-in meter showing the move against the threshold.
 - Evidence cards with copyable signal and receipt hashes, signal-verified status, and a settlement link to the Base Sepolia explorer.
 - Copy summary, download the audit JSON, and a permalink: the URL hash (`#<record-id>`) reopens any saved record.
+- A source-agreement row, a note on the priced-in meter saying whether US markets were open when the price was bought, and a **Price change since this decision** card with a "Measure now" button (about $0.01, token-gated on a deployment).
 - A light dashboard layout with a timing chart of the three parallel purchases, one-click example claims, and a visible tag on any leg answered by the authors' miner.
 
 ## Spend controls and safety
@@ -81,7 +85,7 @@ Set `--ref-price` about 6% below the live price to see the **IGNORE (already pri
 - **Per-payment hard cap** (`MAX_AMOUNT_PER_PAYMENT`, default $0.05): enforced by the x402 client's `spendControls.allowedAssets`. The client refuses to sign anything larger.
 - **Process spend cap** (`SPEND_CAP_USDC`, default $0.50): the app refuses to start new purchases once committed spend would exceed it. Reservations are released when a request fails before settlement.
 - **Test wallet only.** The key lives in a gitignored `.env`. Do not reuse a key that holds real funds.
-- **The web UI binds to 127.0.0.1 by default and runs one verification at a time**, because it spends from your wallet. Setting `HOST=0.0.0.0` makes it public, and the server then **refuses to start without `ACCESS_TOKEN`**. The token gates only the spending endpoint (`POST /api/verify`); saved records and the page remain viewable without it.
+- **The web UI binds to 127.0.0.1 by default and runs one verification at a time**, because it spends from your wallet. Setting `HOST=0.0.0.0` makes it public, and the server then **refuses to start without `ACCESS_TOKEN`**. The token gates both spending endpoints (`POST /api/verify` and `POST /api/followup`), which also share the one-at-a-time lock and the spend cap; saved records, follow-ups and the page remain viewable without it.
 - Input is validated before any payment; a bad request is rejected with nothing charged.
 - Each result's `signal_hash` is re-checked against `GET /engine/v1/signal/{hash}`, and the record states whether it verified.
 
@@ -129,13 +133,29 @@ npm run replay -- records/2026-11-29T19-58-49-338Z-a5d1a7.json
 
 It re-derives the decision from the evidence stored in the record using the same rules, compares it with the stored decision, and re-checks every `signal_hash` against `GET /engine/v1/signal/{hash}` on the node. Output ends with, for example, `3/3 signals verified. No purchases were made.`; the command exits non-zero if the decision does not reproduce or a signal fails to verify. A test confirms that every committed record reproduces, and that altering a stored verdict or decision is detected.
 
+## Follow-up: measured price change since a decision
+
+The original design for this project tracked how markets reacted after a signal. This is the honest, small version of that: a measurement, not a claim of accuracy.
+
+```powershell
+npm run followup                       # every saved record, one price purchase per ticker
+npm run followup -- --min-hours 12     # only records at least 12 hours old
+npm run followup -- --record <id>      # one record
+```
+
+For each record it buys the current price through Telegraph (an auto-routed, receipted `STOCK_PRICE_US_EQUITY` purchase, once per ticker), compares it with the price bought at decision time, and writes the result to `followups/<record-id>.json`. Evidence records are never edited. Each entry carries its own `signal_hash`, receipt and settlement tx, both timestamps, the elapsed hours, and the percentage change.
+
+**Two things we do to keep this honest.** The price intent returns no as-of time, so each price is tagged with whether US regular hours (09:30 to 16:00 New York time) were open when it was bought. The 29 Nov decisions were made on a Sunday, so their prices are Friday's close; a follow-up taken before the US open is Monday's close. US holidays are not modelled. Second, a flat result (0%) is reported as "no change", never as a hit or a miss.
+
+**What it shows today (1 Dec, 12:46 UTC, $0.05 for 5 price purchases):** for example the AMZN ACT record went from $254.12 (Friday's close) to $258.74 (Monday's close), +1.82% over 40.8 hours, moving with the stated direction. **This is not evidence that the decisions are accurate.** There are 12 observations, the claims are settled facts rather than news, most are flat because the market has not reopened, and no hit rate is reported because the sample cannot support one. It demonstrates the mechanism, and it works on any future record.
+
 ## Tests
 
 ```powershell
 npm test
 ```
 
-Covers the decision engine, input validation, the three-intent purchase flow against a faked Telegraph, spend-cap accounting, receipt decoding, retry behaviour, outage handling, access-token auth, and the replay (including tamper detection and a reproduction of every committed record). The purchase-flow tests use a fake network; they do **not** prove live behaviour. Live evidence is in `records/`.
+Covers the decision engine and source agreement, input validation, the three-intent purchase flow against a faked Telegraph, spend-cap accounting, receipt decoding, retry behaviour, outage handling, access-token auth, the replay (including tamper detection and a reproduction of every committed record), and the follow-up (market-hours tagging, once-per-ticker purchases, failure handling, and record-id validation). The purchase-flow tests use a fake network; they do **not** prove live behaviour. Live evidence is in `records/`.
 
 ## Mission
 

@@ -1,0 +1,36 @@
+[
+  {
+    "recordId": "2026-11-29T19-58-57-567Z-694eb1",
+    "ticker": "AMZN",
+    "decision": "IGNORE",
+    "direction": "up",
+    "decisionAt": "2026-11-29T19:58:54.000Z",
+    "decisionPriceUsd": 254.12,
+    "decisionMarket": {
+      "open": false,
+      "label": "weekend, price is Friday's close"
+    },
+    "measuredAt": "2026-12-01T12:46:15.991Z",
+    "measuredPriceUsd": 258.74,
+    "measuredMarket": {
+      "open": false,
+      "label": "US market closed, price is the last close"
+    },
+    "hoursElapsed": 40.79,
+    "movePct": 1.82,
+    "inClaimedDirection": true,
+    "miner": {
+      "id": "40008",
+      "name": "CNBC Quote AAPL"
+    },
+    "signalHash": "0x7f93032e9e1e9d7deb005138dd60ae45238d25e1b932fd7bf16b94f752bb20b5",
+    "costUsd": 0.01,
+    "receipt": {
+      "receiptHash": "0xcd76edd66294ea0b2ac2533b05a98cbe1cea96d36e47c77b3b7e982e5abaeb9d",
+      "txHash": "0x131eeb29f54dda90beb6d6b3dfb3adf8fbdacec99e70fc292a49350f60c3b1fa",
+      "amountUusdc": "10000",
+      "chain": "eip155:84532",
+      "timestamp": 1796129175
+    }
+  }
+]
