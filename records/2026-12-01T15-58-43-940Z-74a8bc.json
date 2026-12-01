@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "id": "2026-12-01T15-58-43-940Z-74a8bc",
+  "createdAt": "2026-12-01T15:58:43.941Z",
+  "network": "eip155:84532",
+  "networkLabel": "Base Sepolia (testnet)",
+  "input": {
+    "claim": "Amazon acquired Whole Foods Market in 2017",
+    "ticker": "AMZN",
+    "event": "Amazon acquired Whole Foods Market in 2017",
+    "refPrice": 258,
+    "direction": "up"
+  },
+  "decision": {
+    "action": "ACT",
+    "confidence": 0.95,
+    "reasons": [
+      "Fact-check verdict: True (support 1.00).",
+      "Event resolution: yes (corroborated: reported as having happened).",
+      "Price moved +0.04% vs reference 258 (threshold 3%), direction up.",
+      "Decision: ACT. Claim is substantiated and no evidence shows it is already priced in."
+    ]
+  },
+  "signals": {
+    "verdict": "true",
+    "outcome": "yes",
+    "support": 1,
+    "pricedIn": {
+      "checked": true,
+      "triggered": false,
+      "movePct": 0.04,
+      "thresholdPct": 3,
+      "refPrice": 258,
+      "priceUsd": 258.095
+    },
+    "agreement": {
+      "status": "agree",
+      "factCheck": "supports",
+      "event": "supports"
+    }
+  },
+  "evidence": [
+    {
+      "leg": "factCheck",
+      "intent": "FACT_CHECK_GENERAL",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "claim": null,
+        "verdict": "True",
+        "reasoning": null,
+        "sources": null
+      },
+      "echoedInput": {
+        "claim": "Amazon acquired Whole Foods Market in 2017"
+      },
+      "fieldStatus": {
+        "claim": "missing",
+        "verdict": "ok",
+        "reasoning": "missing",
+        "sources": "missing"
+      },
+      "miner": {
+        "id": "4433",
+        "name": "LiveCert — Sourced Answers for Agents"
+      },
+      "signalHash": "0x32cf2e10c45672883798ff11ea4df41af5b62acd6ea7a2a1e237142184a61434",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 2169,
+      "receipt": {
+        "receiptHash": "0x97504234cb7c2e2ef54aa58128bef860f4fcd5bd2893318eed1d750d57623a9f",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x38edbcbf3a0fba39b96d79dab2ffe1a7eb23144588849afbf3cd8866d3fd3bfb",
+        "settlement": "onchain",
+        "timestamp": 1796140721
+      }
+    },
+    {
+      "leg": "event",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "event": null,
+        "outcome": "yes",
+        "resolved_yes": true,
+        "winner": null,
+        "resolved_at": null,
+        "sources": null
+      },
+      "echoedInput": {
+        "event": "Amazon acquired Whole Foods Market in 2017"
+      },
+      "fieldStatus": {
+        "event": "missing",
+        "outcome": "ok",
+        "resolved_yes": "ok",
+        "winner": "missing",
+        "resolved_at": "missing",
+        "sources": "missing"
+      },
+      "miner": {
+        "id": "4433",
+        "name": "LiveCert — Sourced Answers for Agents"
+      },
+      "signalHash": "0x76f2d6746d961f618e6911afa16445b0246dd0d89ac3d51d3d1de65b0b8cd43e",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 1087,
+      "receipt": {
+        "receiptHash": "0xb559d016b44da6d4b0d9375de622c7971b50b0ba1f5b98532ee048928786a65a",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0xb4e323a899727165dec889b9510cb1917069e794031284e164f2fd2ff963d040",
+        "settlement": "onchain",
+        "timestamp": 1796140722
+      }
+    },
+    {
+      "leg": "price",
+      "intent": "STOCK_PRICE_US_EQUITY",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "price_usd": 258.095
+      },
+      "echoedInput": {
+        "ticker": "AMZN"
+      },
+      "fieldStatus": {
+        "price_usd": "ok"
+      },
+      "miner": {
+        "id": "774921",
+        "name": "VeriReceipt Deterministic Oracle"
+      },
+      "signalHash": "0xd662dff3b2af0764baa0031355f290c7da52cc60b5abee1b239b5211f4978b28",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 452,
+      "receipt": {
+        "receiptHash": "0x123d49ecd8cfd453ac5208e1ddd266912da1f57b2cf7bfdbac764e21ea45021a",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x7110bed1c23b610b8003bab93a45b14b9817b83aba23d2bb87f674b4b203d103",
+        "settlement": "onchain",
+        "timestamp": 1796140717
+      }
+    }
+  ],
+  "cost": {
+    "totalUsd": 0.03,
+    "totalUusdc": 30000,
+    "maxAmountPerPayment": 50000
+  },
+  "disclosure": {
+    "legsAnsweredByAuthorsMiner": 0,
+    "routing": "automatic (no miner pinning)"
+  },
+  "latencyMs": 8912,
+  "tradesExecuted": false
+}

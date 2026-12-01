@@ -59,7 +59,9 @@ A verification costs about **$0.03** (three asks at about $0.01 each) and takes 
 - **1 Dec 05:33 UTC, the authors' own miner (`TelegraphIntent`) answered:** `Mostly True` for the Apple claim, **ACT** at 0.65, flagged as an own-miner leg.
 - **30 Nov to 1 Dec, `FactWire` ranked first:** every answer we observed was `Unverified` (17 of 17: 6 are saved in `records/`, the other 11 came from probes), including all three claims below and five real business headlines published that morning. It answers in about 0.2 seconds, so it is not checking anything. The app treats `Unverified` as missing evidence and returns **WAIT**; it never guesses.
 
-So a live run today most likely ends in **WAIT**, and that is the app behaving correctly. The full set of outcomes is reproducible for free from the saved records (see "Reproduce a decision for free"). To try a live run:
+- **1 Dec 15:58 UTC, `LiveCert` ranked first for fact-check and event resolution:** `True` and `yes` for the Amazon claim, so a live run reached **ACT** at 95% (record `2026-12-01T15-58-43…`, reference 258, direction up; the price leg was answered by `VeriReceipt`). This is the run filmed in the demo video.
+
+The ranking keeps changing, so a live run may return ACT or WAIT depending on the minute you try it. Both are the app behaving correctly. Every outcome is reproducible for free from the saved records (see "Reproduce a decision for free"). To try a live run:
 
 ```powershell
 npm run verify -- --claim "Amazon acquired Whole Foods Market in 2017" --ticker AMZN --ref-price 254 --direction up
@@ -174,7 +176,7 @@ Covers the decision engine and source agreement, input validation, the three-int
 - **Testnet only.** Telegraph's current network is testnet; this is not production or mainnet usage, and no third-party customer activity is claimed.
 - `EVENT_OUTCOME_RESOLUTION_GENERAL` returns a resolved outcome (`yes` / `no` / `unresolved`), not a probability.
 - "Priced in" is a simple threshold on a reference price you provide. It is not a model of market efficiency.
-- `FACT_CHECK_GENERAL` and `EVENT_OUTCOME_RESOLUTION_GENERAL` are judgment-class intents, and evidence quality depends on the miners ranked for them at the time. **On 29 Nov, the top-ranked fact-check miner returned a verdict for 3 of 9 settled claims and none of the false ones. From 30 Nov, the top-ranked miner returned `Unverified` for every claim we tried.** The app treats missing or `Unverified` evidence as WAIT, never as a guess, so expect most live runs to end in WAIT until supply on testnet improves. See "Try these". Always read the per-leg evidence.
+- `FACT_CHECK_GENERAL` and `EVENT_OUTCOME_RESOLUTION_GENERAL` are judgment-class intents, and evidence quality depends on the miners ranked for them at the time. **On 29 Nov, the top-ranked fact-check miner returned a verdict for 3 of 9 settled claims and none of the false ones. From 30 Nov the top-ranked miner returned `Unverified` for every claim we tried, until the ranking changed again on 1 Dec and `LiveCert` returned `True`.** The app treats missing or `Unverified` evidence as WAIT, never as a guess, so how often a live run reaches ACT depends on testnet supply at that moment. See "Try these". Always read the per-leg evidence.
 - Verification latency is dominated by the miners and varied from about 9 to 43 seconds in testing.
 - US equities only (`STOCK_PRICE_US_EQUITY`).
 - Not investment advice. No trades are executed.

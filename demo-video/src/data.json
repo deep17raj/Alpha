@@ -1,0 +1,167 @@
+{
+  "live": {
+    "id": "2026-12-01T15-58-43-940Z-74a8bc",
+    "action": "ACT",
+    "confidence": 0.95,
+    "latencyMs": 8912,
+    "costUsd": 0.03,
+    "input": {
+      "claim": "Amazon acquired Whole Foods Market in 2017",
+      "ticker": "AMZN",
+      "event": "Amazon acquired Whole Foods Market in 2017",
+      "refPrice": 258,
+      "direction": "up"
+    },
+    "agreement": "agree",
+    "pricedIn": {
+      "checked": true,
+      "triggered": false,
+      "movePct": 0.04,
+      "thresholdPct": 3,
+      "refPrice": 258,
+      "priceUsd": 258.095
+    },
+    "evidence": [
+      {
+        "leg": "factCheck",
+        "intent": "FACT_CHECK_GENERAL",
+        "miner": "LiveCert — Sourced Answers for Agents",
+        "minerId": "4433",
+        "costUsd": 0.01,
+        "ms": 2169,
+        "signal": "0x32cf2e10c45672883798ff11ea4df41af5b62acd6ea7a2a1e237142184a61434",
+        "verified": true,
+        "tx": "0x38edbcbf3a0fba39b96d79dab2ffe1a7eb23144588849afbf3cd8866d3fd3bfb",
+        "receipt": "0x97504234cb7c2e2ef54aa58128bef860f4fcd5bd2893318eed1d750d57623a9f",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "result": "True"
+      },
+      {
+        "leg": "event",
+        "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "miner": "LiveCert — Sourced Answers for Agents",
+        "minerId": "4433",
+        "costUsd": 0.01,
+        "ms": 1087,
+        "signal": "0x76f2d6746d961f618e6911afa16445b0246dd0d89ac3d51d3d1de65b0b8cd43e",
+        "verified": true,
+        "tx": "0xb4e323a899727165dec889b9510cb1917069e794031284e164f2fd2ff963d040",
+        "receipt": "0xb559d016b44da6d4b0d9375de622c7971b50b0ba1f5b98532ee048928786a65a",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "result": "yes"
+      },
+      {
+        "leg": "price",
+        "intent": "STOCK_PRICE_US_EQUITY",
+        "miner": "VeriReceipt Deterministic Oracle",
+        "minerId": "774921",
+        "costUsd": 0.01,
+        "ms": 452,
+        "signal": "0xd662dff3b2af0764baa0031355f290c7da52cc60b5abee1b239b5211f4978b28",
+        "verified": true,
+        "tx": "0x7110bed1c23b610b8003bab93a45b14b9817b83aba23d2bb87f674b4b203d103",
+        "receipt": "0x123d49ecd8cfd453ac5208e1ddd266912da1f57b2cf7bfdbac764e21ea45021a",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "result": 258.095
+      }
+    ]
+  },
+  "hero": {
+    "id": "2026-11-29T19-58-49-338Z-a5d1a7",
+    "action": "ACT",
+    "confidence": 0.95,
+    "latencyMs": 9257,
+    "costUsd": 0.03,
+    "input": {
+      "claim": "Amazon acquired Whole Foods Market in 2017",
+      "ticker": "AMZN",
+      "event": "Amazon acquired Whole Foods Market in 2017",
+      "refPrice": 254.12,
+      "direction": "up"
+    },
+    "agreement": null,
+    "pricedIn": {
+      "checked": true,
+      "triggered": false,
+      "movePct": 0,
+      "thresholdPct": 3,
+      "refPrice": 254.12,
+      "priceUsd": 254.12
+    },
+    "evidence": [
+      {
+        "leg": "factCheck",
+        "intent": "FACT_CHECK_GENERAL",
+        "miner": "TxLens",
+        "minerId": "9002",
+        "costUsd": 0.01,
+        "ms": 1585,
+        "signal": "0xcc5e18bab23e90ea0855bb21cdee166faff47ae357e6788ae1356587672fd8f1",
+        "verified": true,
+        "tx": "0xeca217f0ad8bff9e6f8bfff28d0a899b6f65c059c55b6ed37475f01cd4e895e8",
+        "receipt": "0xd3bf56878e1f276313327ac56f2236aa6ea088ec0228267b5888fb0bc20d1849",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "result": "True"
+      },
+      {
+        "leg": "event",
+        "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+        "miner": "TxLens",
+        "minerId": "9002",
+        "costUsd": 0.01,
+        "ms": 671,
+        "signal": "0x75c27774bf35593f1c571e6feee7a480ba46396ced8b2f19e3f2acabede5e9df",
+        "verified": true,
+        "tx": "0x73157512c14e96157d59339f6ea7c198717a6c83845c28627c20283f3a908913",
+        "receipt": "0x5a8926dc489f3bbfccc70301817057af37aceedbc1452bc9b69e2eb1caf563f4",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "result": "yes"
+      },
+      {
+        "leg": "price",
+        "intent": "STOCK_PRICE_US_EQUITY",
+        "miner": "CNBC Quote AAPL",
+        "minerId": "40008",
+        "costUsd": 0.01,
+        "ms": 1156,
+        "signal": "0x301bd20314bf2dc75bf6f4a53b1ce2e3b555cb3a5a9f9018a28c21d97cb2fc80",
+        "verified": true,
+        "tx": "0x753a8afac8e0591e3f9895d31b804fb83e8b1787d4749687648aba4544240ea5",
+        "receipt": "0x98f4c2c59a8e22daadfd719d383682d885e4cfb50cb2a9e228850fd93cbb7f6d",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "result": 254.12
+      }
+    ]
+  },
+  "followUp": {
+    "movePct": 1.82,
+    "hours": 40.79,
+    "from": 254.12,
+    "to": 258.74,
+    "decisionAt": "2026-11-29T19:58:45.000Z",
+    "measuredAt": "2026-12-01T12:46:15.991Z",
+    "decisionMarket": "weekend, price is Friday's close",
+    "measuredMarket": "US market closed, price is the last close",
+    "miner": "CNBC Quote AAPL"
+  },
+  "replayLive": [
+    "Replaying 2026-12-01T15-58-43-940Z-74a8bc",
+    "claim: Amazon acquired Whole Foods Market in 2017  |  ticker: AMZN  |  reference 258",
+    "",
+    "Stored decision:     ACT (0.95)",
+    "Re-derived decision: ACT (0.95)  MATCH",
+    "",
+    "Signal hashes re-checked against the node:",
+    "  [ok  ] FACT_CHECK_GENERAL via LiveCert — Sourced Answers for Agents  0x32cf2e10c4567288…",
+    "  [ok  ] EVENT_OUTCOME_RESOLUTION_GENERAL via LiveCert — Sourced Answers for Agents  0x76f2d6746d961f61…",
+    "  [ok  ] STOCK_PRICE_US_EQUITY via VeriReceipt Deterministic Oracle  0xd662dff3b2af0764…",
+    "",
+    "3/3 signals verified. No purchases were made."
+  ]
+}

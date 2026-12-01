@@ -1,0 +1,15 @@
+import puppeteer from "puppeteer-core";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+const HERE = dirname(fileURLToPath(import.meta.url));
+const CHROME = join(HERE, "..", "node_modules", ".remotion", "chrome-headless-shell", "158.0.8127.2-remotion-v3", "win64", "chrome-headless-shell-win64", "chrome-headless-shell.exe");
+const [url, out] = process.argv.slice(2);
+const b = await puppeteer.launch({ executablePath: CHROME, headless: true, defaultViewport: { width: 1280, height: 720, deviceScaleFactor: 1.5 } });
+const p = await b.newPage();
+await p.setUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36");
+const res = await p.goto(url, { waitUntil: "networkidle2", timeout: 45000 }).catch((e) => ({ status: () => "ERR " + e.message }));
+await new Promise((r) => setTimeout(r, 3500));
+const title = await p.title(); const body = (await p.evaluate(() => document.body.innerText)).slice(0, 220).replace(/\s+/g, " ");
+console.log("status:", res.status(), "| title:", title, "| body:", body);
+await p.screenshot({ path: out });
+await b.close();

@@ -1,0 +1,75 @@
+{
+  "voice": "af_heart",
+  "speed": 1.0,
+  "scenes": [
+    {
+      "id": "s1_problem",
+      "title": "The problem",
+      "lines": [
+        "At nine thirty, a headline hits the wire, and a stock starts to move. Every trading desk asks the same three questions: is it true? Did it actually happen? And has the price already moved?",
+        "Today, someone answers that by hand, in a hurry. And afterwards, nothing records what was known, who said it, or what it cost."
+      ]
+    },
+    {
+      "id": "s2_solution",
+      "title": "The solution",
+      "lines": [
+        "Meet Alpha Intelligence, a pre-trade verification agent. You give it a claim and a ticker. It buys three independent checks through Telegraph, and returns one decision: act, wait, or ignore, with a receipt behind every input. It never places a trade."
+      ]
+    },
+    {
+      "id": "s3_pay",
+      "title": "Every answer is paid for",
+      "lines": [
+        "Here is the part that matters. Every answer is bought, not assumed. The agent asks Telegraph for a fact-check. Telegraph names a price: one cent. The agent signs an x four oh two payment from its own wallet, and only then does a miner answer. No subscription. No A P I key. Money moves first.",
+        "Telegraph routes each request to the highest ranked miner, so this app never picks who answers. And behind that ranking, the network's validators use a stake weighted median to finalize the results."
+      ]
+    },
+    {
+      "id": "s4_live",
+      "title": "Live run",
+      "lines": [
+        "Let's run it live, on Base Sepolia testnet. The claim: Amazon acquired Whole Foods Market in 2017. Ticker, A M Z N. I add a reference price of two fifty eight, and the direction: up. Verify.",
+        "Three purchases fire in parallel: a fact-check, an event check, and a live price. Each is paid for in test U S D C. About nine seconds later, we have a decision. Act, ninety five percent confidence."
+      ]
+    },
+    {
+      "id": "s5_evidence",
+      "title": "Why it decided",
+      "lines": [
+        "Here is why. The fact-check says true. The event is confirmed. The two sources agree. And the price has moved point oh four percent against the reference, far below the three percent line that would mean it is already priced in.",
+        "Every card shows the miner, the cost, a signal hash verified against the node, and the settlement transaction on chain."
+      ]
+    },
+    {
+      "id": "s6_replay",
+      "title": "Reproduce it free",
+      "lines": [
+        "And none of this is a black box. The replay command re-derives the decision from the stored evidence, and re-checks every signal against the node. Three of three verified. No purchases."
+      ]
+    },
+    {
+      "id": "s7_followup",
+      "title": "Measured, never guessed",
+      "lines": [
+        "The app also tracks what happens next. For a record from November twenty ninth, one more cent buys a fresh price: plus one point eight two percent since the decision. A measured price change, not a claim of edge.",
+        "And when no miner can verify a claim, the app says wait. It never guesses. The history shows those too."
+      ]
+    },
+    {
+      "id": "s8_help",
+      "title": "How it helps",
+      "lines": [
+        "For a trading desk or a compliance team, that is an audit trail: what was known, from whom, at what cost, in seconds. About three cents a decision. Built for Mission five, conflict intelligence."
+      ]
+    },
+    {
+      "id": "s9_try",
+      "title": "Try it",
+      "lines": [
+        "Try it yourself: clone the repo, run npm install, fund a test wallet from Circle's faucet, and run npm run serve. Testnet only.",
+        "One disclosure: the authors also operate a miner on this network, and the app flags any answer it provides. Alpha Intelligence. Verify before you act."
+      ]
+    }
+  ]
+}
