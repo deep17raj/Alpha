@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "id": "2026-12-01T09-17-08-783Z-388fb1",
+  "createdAt": "2026-12-01T09:17:08.783Z",
+  "network": "eip155:84532",
+  "networkLabel": "Base Sepolia (testnet)",
+  "input": {
+    "claim": "Amazon acquired Whole Foods Market in 2017",
+    "ticker": "AMZN",
+    "event": "Amazon acquired Whole Foods Market in 2017"
+  },
+  "decision": {
+    "action": "WAIT",
+    "confidence": 0.5,
+    "reasons": [
+      "Fact-check verdict: Unverified (support 0.20).",
+      "Event resolution: yes (corroborated: reported as having happened).",
+      "Priced-in check skipped: no reference price supplied.",
+      "Decision: WAIT. Evidence is insufficient to commit capital."
+    ]
+  },
+  "signals": {
+    "verdict": "unverified",
+    "outcome": "yes",
+    "support": 0.2,
+    "pricedIn": {
+      "checked": false,
+      "triggered": false,
+      "reason": "no reference price supplied"
+    }
+  },
+  "evidence": [
+    {
+      "leg": "factCheck",
+      "intent": "FACT_CHECK_GENERAL",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "claim": "Amazon acquired Whole Foods Market in 2017",
+        "verdict": "Unverified",
+        "reasoning": "No usable source evidence was retrieved for a supported assertion. Missing coverage or retrieval failure does not establish falsity.",
+        "sources": null
+      },
+      "echoedInput": {
+        "claim": "Amazon acquired Whole Foods Market in 2017"
+      },
+      "fieldStatus": {
+        "claim": "ok",
+        "verdict": "ok",
+        "reasoning": "ok",
+        "sources": "missing"
+      },
+      "miner": {
+        "id": "7420",
+        "name": "FactWire Fact Check"
+      },
+      "signalHash": "0xe05e93dc8ec1cd5fcd0519c7b63ce455a56af2703a588ad17df144e1c8f23b0b",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 308,
+      "receipt": {
+        "receiptHash": "0x4eba0d353601abe4b79f9b99a4c8d4033286741a0dcb7b5f3301e4c02ddf56ea",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x9e3daa757c77a9aaf75cbad8dc9ff029b8a1e0713a60b1082b8ecc76d48f28f1",
+        "settlement": "onchain",
+        "timestamp": 1796116627
+      }
+    },
+    {
+      "leg": "event",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "event": null,
+        "outcome": "yes",
+        "resolved_yes": true,
+        "winner": null,
+        "resolved_at": null,
+        "sources": null
+      },
+      "echoedInput": {
+        "event": "Amazon acquired Whole Foods Market in 2017"
+      },
+      "fieldStatus": {
+        "event": "missing",
+        "outcome": "ok",
+        "resolved_yes": "ok",
+        "winner": "missing",
+        "resolved_at": "missing",
+        "sources": "missing"
+      },
+      "miner": {
+        "id": "4433",
+        "name": "LiveCert — Sourced Answers for Agents"
+      },
+      "signalHash": "0x915b959892b2862042d29ec976d15bd391177f8bbbe1037b9cb85c9b7d99d289",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 1381,
+      "receipt": {
+        "receiptHash": "0x3bdcbb02c959ad802059098f7a20413d2ca9085671757910ede798820199848b",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x1befc8ad9c28e6a4201e2bd115625539b615db811f384ca6425a745a97b751fe",
+        "settlement": "onchain",
+        "timestamp": 1796116627
+      }
+    },
+    {
+      "leg": "price",
+      "intent": "STOCK_PRICE_US_EQUITY",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "price_usd": 258.74
+      },
+      "echoedInput": {
+        "ticker": "AMZN"
+      },
+      "fieldStatus": {
+        "price_usd": "ok"
+      },
+      "miner": {
+        "id": "40008",
+        "name": "CNBC Quote AAPL"
+      },
+      "signalHash": "0x5937f69a52dc6243364e688d526c2769e933e09fa02eb3d2c59bb611360f4cb8",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 963,
+      "receipt": {
+        "receiptHash": "0xa6a45c692f65f40a4691dd26a7c316014d3e273ed54642fa23420df2eb40c9f4",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x1befc8ad9c28e6a4201e2bd115625539b615db811f384ca6425a745a97b751fe",
+        "settlement": "onchain",
+        "timestamp": 1796116626
+      }
+    }
+  ],
+  "cost": {
+    "totalUsd": 0.03,
+    "totalUusdc": 30000,
+    "maxAmountPerPayment": 50000
+  },
+  "disclosure": {
+    "legsAnsweredByAuthorsMiner": 0,
+    "routing": "automatic (no miner pinning)"
+  },
+  "latencyMs": 8103,
+  "tradesExecuted": false
+}

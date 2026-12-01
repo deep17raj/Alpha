@@ -13,7 +13,8 @@
     "quote": "node src/cli.js quote",
     "verify": "node src/cli.js verify",
     "serve": "node src/server.js",
-    "test": "node --test \"test/*.test.js\""
+    "test": "node --test \"test/*.test.js\"",
+    "replay": "node src/cli.js replay"
   },
   "license": "MIT",
   "dependencies": {

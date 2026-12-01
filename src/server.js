@@ -4,6 +4,13 @@ import { join } from "node:path";
 import { config, ROOT } from "./config.js";
 import { createClient } from "./telegraph.js";
 import { verifyClaim, listRecords, InputError } from "./verify.js";
+import { tokenMatches, startupProblem } from "./auth.js";
+
+const problem = startupProblem(config);
+if (problem) {
+  console.error(problem);
+  process.exit(1);
+}
 
 const MAX_BODY = 16 * 1024;
 const EXPLORERS = {
@@ -63,6 +70,7 @@ const server = createServer(async (req, res) => {
       return send(res, 200, {
         network: config.networkLabel,
         explorerTx: EXPLORERS[config.network] ?? null,
+        authRequired: Boolean(config.accessToken),
         ownMinerIds: config.ownMinerIds,
         wallet: client?.address ?? null,
         walletError: clientError,
@@ -75,6 +83,9 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/api/records") return send(res, 200, listRecords(20));
 
     if (req.method === "POST" && url.pathname === "/api/verify") {
+      if (!tokenMatches(req.headers["x-access-token"], config.accessToken)) {
+        return send(res, 401, { error: "A valid access token is required to run a verification. Saved records are still viewable.", authRequired: true, chargedAnything: false });
+      }
       if (!client) return send(res, 503, { error: clientError || "client unavailable" });
       if (busy) return send(res, 429, { error: "A verification is already running. Try again in a moment." });
       const input = await readJson(req);
@@ -101,7 +112,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(config.port, "127.0.0.1", () => {
-  console.log(`Alpha Intelligence UI: http://127.0.0.1:${config.port}`);
+server.listen(config.port, config.host, () => {
+  console.log(`Alpha Intelligence UI: http://${config.host}:${config.port}${config.accessToken ? " (access token required to verify)" : ""}`);
   console.log(client ? `Wallet ${client.address} on ${config.networkLabel}` : `No wallet: ${clientError}`);
 });

@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "id": "2026-12-01T08-46-19-124Z-0fb2aa",
+  "createdAt": "2026-12-01T08:46:19.125Z",
+  "network": "eip155:84532",
+  "networkLabel": "Base Sepolia (testnet)",
+  "input": {
+    "claim": "Nvidia is headquartered in Santa Clara, California",
+    "ticker": "NVDA",
+    "event": "Nvidia is headquartered in Santa Clara, California",
+    "refPrice": 152.55,
+    "direction": "up"
+  },
+  "decision": {
+    "action": "WAIT",
+    "confidence": 0.5,
+    "reasons": [
+      "Fact-check verdict: Unverified (support 0.20).",
+      "Event resolution: yes (corroborated: reported as having happened).",
+      "Price moved 0% vs reference 152.55 (threshold 3%), direction up.",
+      "Decision: WAIT. Evidence is insufficient to commit capital."
+    ]
+  },
+  "signals": {
+    "verdict": "unverified",
+    "outcome": "yes",
+    "support": 0.2,
+    "pricedIn": {
+      "checked": true,
+      "triggered": false,
+      "movePct": 0,
+      "thresholdPct": 3,
+      "refPrice": 152.55,
+      "priceUsd": 152.55
+    }
+  },
+  "evidence": [
+    {
+      "leg": "factCheck",
+      "intent": "FACT_CHECK_GENERAL",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "claim": "Nvidia is headquartered in Santa Clara, California",
+        "verdict": "Unverified",
+        "reasoning": "The cited sources provide context, but this source reader did not settle the entire claim. Similar wording is not verification.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Nvidia",
+          "https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units"
+        ]
+      },
+      "echoedInput": {
+        "claim": "Nvidia is headquartered in Santa Clara, California"
+      },
+      "fieldStatus": {
+        "claim": "ok",
+        "verdict": "ok",
+        "reasoning": "ok",
+        "sources": "ok"
+      },
+      "miner": {
+        "id": "7420",
+        "name": "FactWire Fact Check"
+      },
+      "signalHash": "0x4669a3a70352e30d32de190b77aa52825f78747929bfce839333caf04c4af8b4",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 1765,
+      "receipt": {
+        "receiptHash": "0x116bcb493f22ca2392cfebed46dd879efd60c68f02ad6c080836c11beddeabe0",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x6c88ca4a1dbd8be62d51c3173d6657c2505a436c948876034e8475638a90b99e",
+        "settlement": "onchain",
+        "timestamp": 1796114777
+      }
+    },
+    {
+      "leg": "event",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "event": null,
+        "outcome": "yes",
+        "resolved_yes": true,
+        "winner": null,
+        "resolved_at": null,
+        "sources": null
+      },
+      "echoedInput": {
+        "event": "Nvidia is headquartered in Santa Clara, California"
+      },
+      "fieldStatus": {
+        "event": "missing",
+        "outcome": "ok",
+        "resolved_yes": "ok",
+        "winner": "missing",
+        "resolved_at": "missing",
+        "sources": "missing"
+      },
+      "miner": {
+        "id": "4433",
+        "name": "LiveCert — Sourced Answers for Agents"
+      },
+      "signalHash": "0x0f1f008af9de5715582a8fcdda0a5f1ccfa9f9245b2a5fae20c4f8f109cd813d",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 876,
+      "receipt": {
+        "receiptHash": "0xfff74c790da8c59b5a31d0eba597fea2366170cab8c08865282ed7f204fcfa42",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x45498b8a62b447401208ebfb6ec1aed9c1258d08328940387671fa5ba2c68958",
+        "settlement": "onchain",
+        "timestamp": 1796114777
+      }
+    },
+    {
+      "leg": "price",
+      "intent": "STOCK_PRICE_US_EQUITY",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "price_usd": 152.55
+      },
+      "echoedInput": {
+        "ticker": "NVDA"
+      },
+      "fieldStatus": {
+        "price_usd": "ok"
+      },
+      "miner": {
+        "id": "40008",
+        "name": "CNBC Quote AAPL"
+      },
+      "signalHash": "0x42f85d37cddf53341c37f072726e665b91e4ab5836162986c7e4622f1ba71fac",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 816,
+      "receipt": {
+        "receiptHash": "0xf7f8fc586fc2def08555240a9e5021a8128f53d4f7979daca66be80def35d56d",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0xbca32449b620a12d955c33cf910ee4df301ec09a613e7eee27875291ad265478",
+        "settlement": "onchain",
+        "timestamp": 1796114774
+      }
+    }
+  ],
+  "cost": {
+    "totalUsd": 0.03,
+    "totalUusdc": 30000,
+    "maxAmountPerPayment": 50000
+  },
+  "disclosure": {
+    "legsAnsweredByAuthorsMiner": 0,
+    "routing": "automatic (no miner pinning)"
+  },
+  "latencyMs": 8951,
+  "tradesExecuted": false
+}

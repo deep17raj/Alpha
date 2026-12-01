@@ -74,6 +74,7 @@ details.adv summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--
 details.adv summary::-webkit-details-marker{display:none}
 details.adv[open] summary .i{transform:rotate(90deg)}
 details.adv .adv-b{margin-top:10px}
+.field-token{margin-top:14px}
 .link{background:none;border:0;padding:0;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:600;display:inline-flex;gap:5px;align-items:center}
 .link:hover{color:var(--primary)}
 .err{display:none;gap:9px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--ign-bg);border:1px solid var(--ign-line);color:var(--ign);font-size:13px}
@@ -227,6 +228,7 @@ footer{padding:0 40px 30px;color:var(--soft);font-size:12px;display:flex;gap:6px
           <details class="adv"><summary id="adv-s"></summary><div class="adv-b"><label for="event">Event to resolve</label><input class="inp" id="event" maxlength="500" placeholder="Defaults to the claim text"></div></details>
           <button class="link" id="clear" type="button"></button>
         </div>
+        <div class="field-token hide" id="tokenRow"><label for="token" id="l-token"></label><input class="inp" id="token" type="password" autocomplete="off" placeholder="Required to run a verification on this deployment"><div class="hint">Saved records and this page stay viewable without it.</div></div>
         <div class="err" id="err" role="alert"></div>
       </form>
       <aside class="examples">
@@ -307,6 +309,7 @@ label($("l-ticker"), "trend", "Ticker");
 label($("l-ref"), "coins", "Reference price");
 label($("l-dir"), "trend", "Implied direction");
 $("adv-s").replaceChildren(icon("chevron"), "Advanced options");
+label($("l-token"), "lock", "Access token");
 $("clear").append(icon("rotate"), "Clear form");
 $("clear").onclick = () => { for (const id of ["claim", "ticker", "refPrice", "event"]) $(id).value = ""; $("err").classList.remove("show"); $("claim").focus(); };
 const EXAMPLES = [
@@ -333,7 +336,12 @@ function renderChips() {
   c.append(w, h("span", { class: "chip", title: "Spend this session against the cap" }, icon("coins"), h("b", {}, usd(CFG.committedUsdc / 1e6, 2)), "/ " + usd(CFG.spendCapUsdc / 1e6, 2), h("span", { class: "meter" }, Object.assign(h("i"), { style: "width:" + pct + "%" }))),
     h("span", { class: "chip", title: "The x402 client refuses to sign any payment above this" }, icon("lock"), "Max per payment ", h("b", {}, usd(CFG.maxPaymentUsdc / 1e6, 2))));
 }
-async function loadConfig() { try { CFG = await (await fetch("/api/config")).json(); } catch { CFG = {}; } renderChips(); }
+async function loadConfig() {
+  try { CFG = await (await fetch("/api/config")).json(); } catch { CFG = {}; }
+  renderChips();
+  $("tokenRow").classList.toggle("hide", !CFG.authRequired);
+  if (CFG.authRequired && !$("token").value) { try { $("token").value = sessionStorage.getItem("ai-token") || ""; } catch {} }
+}
 
 /* ---------- pipeline ---------- */
 const LEG_META = {
@@ -369,6 +377,12 @@ function stopTimer() { clearInterval(timerId); }
 const DECICON = { ACT: "check", WAIT: "clock", IGNORE: "ban" };
 const HEAD = { ACT: "Claim substantiated and not yet priced in.", WAIT: "Not enough evidence to commit capital." };
 function headline(r) {
+  if (r.decision.action === "WAIT") {
+    const fc = r.evidence?.find((e) => e.leg === "factCheck");
+    if (fc && !fc.ok) return "The fact-check leg returned no usable verdict, so there is nothing to act on yet.";
+    if (r.signals?.verdict === "unverified") return "The top-ranked fact-check miner could not verify this claim, so no capital should be committed on it.";
+    if (r.signals?.verdict === "mixed") return "The fact-check verdict is mixed, so the evidence is not strong enough to act on.";
+  }
   if (r.decision.action !== "IGNORE") return HEAD[r.decision.action];
   if (r.signals?.pricedIn?.triggered) return "The asset has already repriced, so the information is no longer an edge.";
   if (r.signals?.outcome === "no") return "The underlying event is reported as not having happened.";
@@ -489,7 +503,9 @@ async function submit(ev) {
   $("empty").classList.add("hide"); $("result").classList.add("hide"); buildPipe();
   $("pipeWrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
   try {
-    const res = await fetch("/api/verify?stream=1", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const tok = $("token").value.trim(); try { if (tok) sessionStorage.setItem("ai-token", tok); } catch {}
+    const res = await fetch("/api/verify?stream=1", { method: "POST", headers: { "Content-Type": "application/json", ...(tok ? { "X-Access-Token": tok } : {}) }, body: JSON.stringify(body) });
+    if (res.status === 401) { $("tokenRow").classList.remove("hide"); $("token").focus(); }
     if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); throw new Error(j.error || "Request failed (" + res.status + ")"); }
     const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", done = false;
     while (true) {

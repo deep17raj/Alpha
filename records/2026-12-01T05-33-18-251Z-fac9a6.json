@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "id": "2026-12-01T05-33-18-251Z-fac9a6",
+  "createdAt": "2026-12-01T05:33:18.251Z",
+  "network": "eip155:84532",
+  "networkLabel": "Base Sepolia (testnet)",
+  "input": {
+    "claim": "Apple Inc. is headquartered in Cupertino, California",
+    "ticker": "AAPL",
+    "event": "Apple Inc. is headquartered in Cupertino, California"
+  },
+  "decision": {
+    "action": "ACT",
+    "confidence": 0.65,
+    "reasons": [
+      "Fact-check verdict: Mostly True (support 0.80).",
+      "Event resolution: unresolved (not yet resolved either way).",
+      "Priced-in check skipped: no reference price supplied.",
+      "Decision: ACT. Claim is substantiated and no evidence shows it is already priced in.",
+      "Confidence is reduced because priced-in status could not be checked."
+    ]
+  },
+  "signals": {
+    "verdict": "mostly true",
+    "outcome": "unresolved",
+    "support": 0.8,
+    "pricedIn": {
+      "checked": false,
+      "triggered": false,
+      "reason": "no reference price supplied"
+    }
+  },
+  "evidence": [
+    {
+      "leg": "factCheck",
+      "intent": "FACT_CHECK_GENERAL",
+      "ok": true,
+      "ownMiner": true,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "claim": "Apple Inc. is headquartered in Cupertino, California",
+        "verdict": "Mostly True",
+        "reasoning": "The claim says Apple Inc. is headquartered in Cupertino, California. Several passages from en.wikipedia.org state that Apple’s corporate headquarters is Apple Park in Cupertino and that Apple Inc. is a technology company headquartered in Cupertino. No source contradicts this, but all evidence comes from a single domain, making the support thin, which matches the “mostly true” verdict.",
+        "sources": [
+          "https://en.wikipedia.org/wiki/Cupertino,_California",
+          "https://en.wikipedia.org/wiki/List_of_Apple_products",
+          "https://en.wikipedia.org/wiki/Cupertino_(disambiguation)",
+          "https://en.wikipedia.org/wiki/Apple_Park",
+          "https://en.wikipedia.org/wiki/Apple_Infinite_Loop_campus"
+        ]
+      },
+      "echoedInput": {
+        "claim": "Apple Inc. is headquartered in Cupertino, California"
+      },
+      "fieldStatus": {
+        "claim": "ok",
+        "verdict": "ok",
+        "reasoning": "ok",
+        "sources": "ok"
+      },
+      "miner": {
+        "id": "83159274",
+        "name": "TelegraphIntent"
+      },
+      "signalHash": "0x76fba19bb02bff2ce59835221a016b2ab2e436f1a8ecb6f3dd23e798f61928c9",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 2535,
+      "receipt": {
+        "receiptHash": "0x1a9352b2722b8c48d510eca915a55f2b7a4915d0be718b77f91b567b79a45219",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x1eead815164ca45844533ccbb16e89000df5a1e16036444bae006f9c0b894230",
+        "settlement": "onchain",
+        "timestamp": 1796103196
+      }
+    },
+    {
+      "leg": "event",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "event": "Apple Inc. is headquartered in Cupertino, California",
+        "outcome": "unresolved",
+        "resolved_yes": false,
+        "winner": null,
+        "resolved_at": null,
+        "sources": null
+      },
+      "echoedInput": {
+        "event": "Apple Inc. is headquartered in Cupertino, California"
+      },
+      "fieldStatus": {
+        "event": "ok",
+        "outcome": "ok",
+        "resolved_yes": "ok",
+        "winner": "missing",
+        "resolved_at": "missing",
+        "sources": "missing"
+      },
+      "miner": {
+        "id": "7456",
+        "name": "TradeWire Event Outcome Resolution"
+      },
+      "signalHash": "0x8f711dd4dbfc75aa421fd3aba63cb76878aba25e4f2527cddde59216345c0d79",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 212,
+      "receipt": {
+        "receiptHash": "0x122f03b606df4be2791b9b97823bdbabed2d4a981318744ec024cfad7ea26659",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x19c11b19146b2d9ad452c04b963927f8f9d28ca152502ac2181ab823f33ecc71",
+        "settlement": "onchain",
+        "timestamp": 1796103195
+      }
+    },
+    {
+      "leg": "price",
+      "intent": "STOCK_PRICE_US_EQUITY",
+      "ok": true,
+      "ownMiner": false,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "price_usd": 354
+      },
+      "echoedInput": {
+        "ticker": "AAPL"
+      },
+      "fieldStatus": {
+        "price_usd": "ok"
+      },
+      "miner": {
+        "id": "40009",
+        "name": "CNBC Quote MSFT"
+      },
+      "signalHash": "0x8a476076c47e723d7e00a86eb7148a8232fb3aa0ea6794d9137a4164aa9a4fec",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 1095,
+      "receipt": {
+        "receiptHash": "0xb53c21dd8990959b5cb9e76f111ac15ae00d7b83b55276f3b2020ea389f699df",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0xc6ccc4fdb1be762a2a104d4b31de6064cda016b330560e9cedc9e3d59826a773",
+        "settlement": "onchain",
+        "timestamp": 1796103192
+      }
+    }
+  ],
+  "cost": {
+    "totalUsd": 0.03,
+    "totalUusdc": 30000,
+    "maxAmountPerPayment": 50000
+  },
+  "disclosure": {
+    "legsAnsweredByAuthorsMiner": 1,
+    "routing": "automatic (no miner pinning)"
+  },
+  "latencyMs": 15728,
+  "tradesExecuted": false
+}

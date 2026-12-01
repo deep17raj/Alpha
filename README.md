@@ -43,13 +43,20 @@ npm run quote -- --claim "Nvidia announced a major multi-year data center supply
                                                   # free: shows the price of each leg, pays nothing
 npm run verify -- --claim "Nvidia announced a major multi-year data center supply deal this morning" --ticker NVDA --ref-price 120
 npm run serve                                     # web UI at http://127.0.0.1:8787
+npm run replay -- records/<file>.json             # free: reproduce any saved decision (see "Reproduce a decision for free")
 ```
 
 A verification costs about **$0.03** (three asks at about $0.01 each) and takes roughly 10 to 45 seconds depending on the miners (the fact-check leg is usually the slowest).
 
 ## Try these
 
-Most claims currently end in **WAIT**, because the top-ranked fact-check miner on testnet returns a verdict for only some claims (see Limitations). That is the app behaving correctly, not breaking. To reach **ACT**, use a claim that miner is known to answer, with a reference price close to the live price. These returned a verdict of `True` in testing:
+**What a live run returns depends on which fact-check miner Telegraph ranks first at that moment, and that has changed during the hackathon.** The app never picks a miner, so it cannot steer this.
+
+- **29 Nov, `TxLens` ranked first:** `True` for the Amazon, Nvidia and Apple claims below, so they reached **ACT**.
+- **1 Dec 05:33 UTC, the authors' own miner (`TelegraphIntent`) answered:** `Mostly True` for the Apple claim, **ACT** at 0.65, flagged as an own-miner leg.
+- **30 Nov to 1 Dec, `FactWire` ranked first:** every answer we observed was `Unverified` (17 of 17: 6 are saved in `records/`, the other 11 came from probes), including all three claims below and five real business headlines published that morning. It answers in about 0.2 seconds, so it is not checking anything. The app treats `Unverified` as missing evidence and returns **WAIT**; it never guesses.
+
+So a live run today most likely ends in **WAIT**, and that is the app behaving correctly. The full set of outcomes is reproducible for free from the saved records (see "Reproduce a decision for free"). To try a live run:
 
 ```powershell
 npm run verify -- --claim "Amazon acquired Whole Foods Market in 2017" --ticker AMZN --ref-price 254 --direction up
@@ -57,7 +64,7 @@ npm run verify -- --claim "Nvidia is headquartered in Santa Clara, California" -
 npm run verify -- --claim "Apple Inc. is headquartered in Cupertino, California" --ticker AAPL --ref-price 358 --direction up
 ```
 
-Set `--ref-price` about 6% below the live price to see **IGNORE (already priced in)**. Miner answers vary between runs, so a repeat can differ: the Apple claim returned `True` in one run and no verdict in another, and the Amazon claim has been the most consistent.
+Set `--ref-price` about 6% below the live price to see the **IGNORE (already priced in)** path, which does not depend on the fact-check verdict being `True`.
 
 ## Web UI
 
@@ -74,7 +81,7 @@ Set `--ref-price` about 6% below the live price to see **IGNORE (already priced 
 - **Per-payment hard cap** (`MAX_AMOUNT_PER_PAYMENT`, default $0.05): enforced by the x402 client's `spendControls.allowedAssets`. The client refuses to sign anything larger.
 - **Process spend cap** (`SPEND_CAP_USDC`, default $0.50): the app refuses to start new purchases once committed spend would exceed it. Reservations are released when a request fails before settlement.
 - **Test wallet only.** The key lives in a gitignored `.env`. Do not reuse a key that holds real funds.
-- **The web UI binds to 127.0.0.1 and runs one verification at a time**, because it spends from your wallet. Do not expose it publicly.
+- **The web UI binds to 127.0.0.1 by default and runs one verification at a time**, because it spends from your wallet. Setting `HOST=0.0.0.0` makes it public, and the server then **refuses to start without `ACCESS_TOKEN`**. The token gates only the spending endpoint (`POST /api/verify`); saved records and the page remain viewable without it.
 - Input is validated before any payment; a bad request is rejected with nothing charged.
 - Each result's `signal_hash` is re-checked against `GET /engine/v1/signal/{hash}`, and the record states whether it verified.
 
@@ -97,7 +104,7 @@ Every run writes `records/<id>.json` containing the input, the decision and reas
 
 ## Live evidence
 
-Real runs on Base Sepolia, each buying three intents for about $0.03 with settlement receipts and verified `signal_hash`es. Reference prices were taken from a public quote at run time, standing in for the "price before the news" a desk would supply. The claims are settled facts, chosen so the verdicts are reproducible.
+Real runs on Base Sepolia, each buying three intents for about $0.03 with settlement receipts and verified `signal_hash`es. Reference prices were taken from a public quote at run time, standing in for the "price before the news" a desk would supply. The claims are settled facts, chosen so the verdicts are reproducible. `records/` holds every run, including the authors' own; the table lists the ones that each show something distinct.
 
 | Record | Claim / ticker | Decision | Why |
 |---|---|---|---|
@@ -105,10 +112,22 @@ Real runs on Base Sepolia, each buying three intents for about $0.03 with settle
 | `2026-11-29T19-58-57…` | same claim, reference 6% below live | **IGNORE** (0.85) | Substantiated, but price already moved +6% |
 | `2026-11-29T19-53-38…` | Tesla permanently ceased all vehicle production | **IGNORE** (0.85) | Event resolution reports it did not happen (the fact-check miner returned no verdict) |
 | `2026-11-29T19-51-38…` | Microsoft completed its Activision Blizzard acquisition | **WAIT** (0.5) | Fact-check miner returned no verdict; no reference price supplied |
+| `2026-12-01T05-33-18…` | Apple Inc. is headquartered in Cupertino, California | **ACT** (0.65) | Verdict `Mostly True` from the authors' own miner (**flagged `ownMiner`**); confidence reduced because no reference price was given |
+| `2026-12-01T08-46-09…`, `…08-46-19…`, `…08-46-29…` | Amazon, Nvidia and Apple settled facts | **WAIT** (0.5) | `FactWire` returned `Unverified`; the app declines to act on it |
 
 The reference price stands for the desk's mark at the moment it saw the claim. The ACT record therefore demonstrates the mechanics (a substantiated claim with no repricing), not the real-world freshness of a 2017 acquisition.
 
 Price legs were cross-checked against an independent public quote for AAPL (358.54) and MSFT (492.85) and matched exactly. When two legs settle in the same facilitator batch they share one `tx_hash`; they are still distinguished by their own `receipt_hash`.
+
+## Reproduce a decision for free
+
+Any saved record can be re-checked without buying anything:
+
+```powershell
+npm run replay -- records/2026-11-29T19-58-49-338Z-a5d1a7.json
+```
+
+It re-derives the decision from the evidence stored in the record using the same rules, compares it with the stored decision, and re-checks every `signal_hash` against `GET /engine/v1/signal/{hash}` on the node. Output ends with, for example, `3/3 signals verified. No purchases were made.`; the command exits non-zero if the decision does not reproduce or a signal fails to verify. A test confirms that every committed record reproduces, and that altering a stored verdict or decision is detected.
 
 ## Tests
 
@@ -116,7 +135,7 @@ Price legs were cross-checked against an independent public quote for AAPL (358.
 npm test
 ```
 
-Covers the decision engine, input validation, the three-intent purchase flow against a faked Telegraph, spend-cap accounting, receipt decoding, retry behaviour, and outage handling. These tests use a fake network; they do **not** prove live behaviour. Live evidence is in `records/`.
+Covers the decision engine, input validation, the three-intent purchase flow against a faked Telegraph, spend-cap accounting, receipt decoding, retry behaviour, outage handling, access-token auth, and the replay (including tamper detection and a reproduction of every committed record). The purchase-flow tests use a fake network; they do **not** prove live behaviour. Live evidence is in `records/`.
 
 ## Mission
 
@@ -135,7 +154,7 @@ Covers the decision engine, input validation, the three-intent purchase flow aga
 - **Testnet only.** Telegraph's current network is testnet; this is not production or mainnet usage, and no third-party customer activity is claimed.
 - `EVENT_OUTCOME_RESOLUTION_GENERAL` returns a resolved outcome (`yes` / `no` / `unresolved`), not a probability.
 - "Priced in" is a simple threshold on a reference price you provide. It is not a model of market efficiency.
-- `FACT_CHECK_GENERAL` and `EVENT_OUTCOME_RESOLUTION_GENERAL` are judgment-class intents, and evidence quality depends on the miners ranked for them at the time. **In a probe of nine settled claims on 29 Nov 2026, the top-ranked fact-check miner returned a verdict for 3 and none of the false claims**; the rest came back with no verdict. The app treats that as missing evidence (WAIT), never as a guess, but expect many claims to end in WAIT until supply improves. Always read the per-leg evidence.
+- `FACT_CHECK_GENERAL` and `EVENT_OUTCOME_RESOLUTION_GENERAL` are judgment-class intents, and evidence quality depends on the miners ranked for them at the time. **On 29 Nov, the top-ranked fact-check miner returned a verdict for 3 of 9 settled claims and none of the false ones. From 30 Nov, the top-ranked miner returned `Unverified` for every claim we tried.** The app treats missing or `Unverified` evidence as WAIT, never as a guess, so expect most live runs to end in WAIT until supply on testnet improves. See "Try these". Always read the per-leg evidence.
 - Verification latency is dominated by the miners and varied from about 9 to 43 seconds in testing.
 - US equities only (`STOCK_PRICE_US_EQUITY`).
 - Not investment advice. No trades are executed.
@@ -149,9 +168,31 @@ Covers the decision engine, input validation, the three-intent purchase flow aga
 - Any leg answered by a miner listed in `OWN_MINER_IDS` (set to `83159274`) is marked `ownMiner: true` in its audit record and counted in `disclosure.legsAnsweredByAuthorsMiner`. The CLI and web UI show a visible tag on that leg.
 - The payer wallet is a freshly generated throwaway testnet wallet funded from Circle's public faucet. It is not the miner's wallet.
 
-**What actually happened.** In the four committed records, all 12 purchases were answered by other miners (`TxLens`, id 9002, and `CNBC Quote AAPL`, id 40008). None was answered by TelegraphIntent. Those records were generated before the `ownMiner` flag was added, so they do not carry it; the miner ids in each record are the evidence.
+**What actually happened.** Across the records in `records/`, exactly one leg was answered by TelegraphIntent: the `FACT_CHECK_GENERAL` leg of `2026-12-01T05-33-18…` (Apple headquarters, **ACT** at 0.65). It is flagged `ownMiner: true` and `disclosure.legsAnsweredByAuthorsMiner: 1`, and the UI and CLI mark it. Every other fact-check and event answer came from other miners (`TxLens` id 9002, `FactWire` id 7420, `TradeWire` id 7456, `LiveCert`); every price came from a `CNBC Quote` miner. Records generated before the `ownMiner` flag existed do not carry it; their miner ids are the evidence.
 
-If a future request is routed to the authors' miner, that is a legitimate result of the ranking, but it is flagged so reviewers can discount or exclude it.
+If a request is routed to the authors' miner, that is a legitimate result of the ranking, but it is flagged so reviewers can discount or exclude it. Reviewers should weigh the ACT in that one record accordingly; the IGNORE and WAIT records do not depend on it.
+
+## Deploy on Render
+
+A Render Blueprint is included in [`render.yaml`](render.yaml).
+
+1. Push this repository to GitHub (`.env` is gitignored; never commit a key).
+2. In Render: **New, Blueprint**, and select the repo. Render reads `render.yaml`.
+3. When prompted, set `EVM_PRIVATE_KEY` to a **separate testnet wallet** holding only a little test USDC (fund it at <https://faucet.circle.com>, Base Sepolia). Render generates `ACCESS_TOKEN` for you.
+4. After deploy, open the service's **Environment** tab to read `ACCESS_TOKEN`, open the URL, and paste the token into the "Access token" field to run a verification. Share the token privately with reviewers; the page and saved records are public.
+
+Notes: the free tier sleeps when idle (the first request can take about a minute), and its filesystem is ephemeral, so runs made on the live site are lost on restart; the committed `records/` return on every deploy. The process spend cap (`SPEND_CAP_USDC`, $0.30 in the blueprint) also resets on restart.
+
+## Design decisions: intents evaluated and rejected
+
+More intents were not added, because the evidence says they would not improve results. Probes on 1 Dec 2026, about $0.15 in total:
+
+- **`NEWS_SEARCH_GENERAL` as a corroboration leg:** `result_count` came back empty or rejected for 8 of 9 claims, the answers were empty or "No dated matching reports were found", and each call took 10 to 23 seconds. It would add cost and latency with no signal, so it was dropped.
+- **Re-asking an empty fact-check:** an immediate repeat returned the identical answer (cached, 10 to 84 ms), so a retry only adds cost.
+- **`REGULATORY_FILING_MONITOR`, `TEXT_AUTHENTICITY_CHECK`, `FINANCIAL_DATA`:** the miners listed for these are mostly unrelated providers (Federal Register, OpenAlex, Wayback, World Bank), so they were not tried.
+- **Pinning a miner** (`/engine/v1/ask/{minerId}`) would work around a weak fact-check ranking, but it would end the guarantee that Telegraph's ranking alone decides who answers, and it is exactly what the disclosure above rules out.
+
+Coverage of a claim in the news is also not evidence that the claim is true, so a corroboration leg must never be allowed to upgrade a result to ACT.
 
 ## Submission checklist
 

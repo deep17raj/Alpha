@@ -1,0 +1,35 @@
+# Render Blueprint. New + > Blueprint > pick this repo, then fill the one secret below.
+services:
+  - type: web
+    name: alpha-intelligence
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run serve
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Listen publicly. The server refuses to start this way without ACCESS_TOKEN.
+      - key: HOST
+        value: 0.0.0.0
+      # Render generates this. Read it in the dashboard (Environment) and share it only with reviewers.
+      - key: ACCESS_TOKEN
+        generateValue: true
+      # Secret: use a SEPARATE testnet wallet holding only a little test USDC.
+      - key: EVM_PRIVATE_KEY
+        sync: false
+      - key: TELEGRAPH_URL
+        value: https://devnode.telegraphprotocol.com
+      - key: X402_NETWORK
+        value: eip155:84532
+      - key: X402_ASSET
+        value: "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+      - key: RPC_URL
+        value: https://sepolia.base.org
+      - key: MAX_AMOUNT_PER_PAYMENT
+        value: "50000"
+      - key: SPEND_CAP_USDC
+        value: "300000"
+      - key: OWN_MINER_IDS
+        value: "83159274"
