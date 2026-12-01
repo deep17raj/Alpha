@@ -74,7 +74,6 @@ details.adv summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--
 details.adv summary::-webkit-details-marker{display:none}
 details.adv[open] summary .i{transform:rotate(90deg)}
 details.adv .adv-b{margin-top:10px}
-.field-token{margin-top:14px}
 .link{background:none;border:0;padding:0;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:600;display:inline-flex;gap:5px;align-items:center}
 .link:hover{color:var(--primary)}
 .err{display:none;gap:9px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--ign-bg);border:1px solid var(--ign-line);color:var(--ign);font-size:13px}
@@ -236,9 +235,7 @@ footer{padding:0 40px 30px;color:var(--soft);font-size:12px;display:flex;gap:6px
         <div class="tools">
           <details class="adv"><summary id="adv-s"></summary><div class="adv-b"><label for="event">Event to resolve</label><input class="inp" id="event" maxlength="500" placeholder="Defaults to the claim text"></div></details>
           <button class="link" id="clear" type="button"></button>
-        </div>
-        <div class="field-token hide" id="tokenRow"><label for="token" id="l-token"></label><input class="inp" id="token" type="password" autocomplete="off" placeholder="Required to run a verification on this deployment"><div class="hint">Saved records and this page stay viewable without it.</div></div>
-        <div class="err" id="err" role="alert"></div>
+        </div>        <div class="err" id="err" role="alert"></div>
       </form>
       <aside class="examples">
         <div class="sec-t">Try an example</div>
@@ -318,7 +315,6 @@ label($("l-ticker"), "trend", "Ticker");
 label($("l-ref"), "coins", "Reference price");
 label($("l-dir"), "trend", "Implied direction");
 $("adv-s").replaceChildren(icon("chevron"), "Advanced options");
-label($("l-token"), "lock", "Access token");
 $("clear").append(icon("rotate"), "Clear form");
 $("clear").onclick = () => { for (const id of ["claim", "ticker", "refPrice", "event"]) $(id).value = ""; $("err").classList.remove("show"); $("claim").focus(); };
 const EXAMPLES = [
@@ -348,8 +344,6 @@ function renderChips() {
 async function loadConfig() {
   try { CFG = await (await fetch("/api/config")).json(); } catch { CFG = {}; }
   renderChips();
-  $("tokenRow").classList.toggle("hide", !CFG.authRequired);
-  if (CFG.authRequired && !$("token").value) { try { $("token").value = sessionStorage.getItem("ai-token") || ""; } catch {} }
 }
 
 /* ---------- pipeline ---------- */
@@ -452,10 +446,8 @@ function followCard(r) {
       b.onclick = async () => {
         b.disabled = true; b.replaceChildren(h("span", { class: "spin" }), "Buying price…");
         try {
-          const tok = $("token").value.trim();
-          const res = await fetch("/api/followup", { method: "POST", headers: { "Content-Type": "application/json", ...(tok ? { "X-Access-Token": tok } : {}) }, body: JSON.stringify({ id: r.id }) });
+          const res = await fetch("/api/followup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id }) });
           const j = await res.json().catch(() => ({}));
-          if (res.status === 401) { $("tokenRow").classList.remove("hide"); $("token").focus(); }
           if (!res.ok) throw new Error(j.error || "Request failed (" + res.status + ")");
           loadConfig(); await load();
         } catch (e) { await load(); body.append(h("div", { class: "err show" }, icon("alert"), e.message)); }
@@ -584,9 +576,7 @@ async function submit(ev) {
   $("empty").classList.add("hide"); $("result").classList.add("hide"); buildPipe();
   $("pipeWrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
   try {
-    const tok = $("token").value.trim(); try { if (tok) sessionStorage.setItem("ai-token", tok); } catch {}
-    const res = await fetch("/api/verify?stream=1", { method: "POST", headers: { "Content-Type": "application/json", ...(tok ? { "X-Access-Token": tok } : {}) }, body: JSON.stringify(body) });
-    if (res.status === 401) { $("tokenRow").classList.remove("hide"); $("token").focus(); }
+    const res = await fetch("/api/verify?stream=1", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); throw new Error(j.error || "Request failed (" + res.status + ")"); }
     const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", done = false;
     while (true) {

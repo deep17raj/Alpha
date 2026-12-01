@@ -77,7 +77,7 @@ Set `--ref-price` about 6% below the live price to see the **IGNORE (already pri
 - Decision card with a confidence ring, the reasons, and a priced-in meter showing the move against the threshold.
 - Evidence cards with copyable signal and receipt hashes, signal-verified status, and a settlement link to the Base Sepolia explorer.
 - Copy summary, download the audit JSON, and a permalink: the URL hash (`#<record-id>`) reopens any saved record.
-- A source-agreement row, a note on the priced-in meter saying whether US markets were open when the price was bought, and a **Price change since this decision** card with a "Measure now" button (about $0.01, token-gated on a deployment).
+- A source-agreement row, a note on the priced-in meter saying whether US markets were open when the price was bought, and a **Price change since this decision** card with a "Measure now" button (about $0.01).
 - A light dashboard layout with a timing chart of the three parallel purchases, one-click example claims, and a visible tag on any leg answered by the authors' miner.
 
 ## Spend controls and safety
@@ -85,7 +85,7 @@ Set `--ref-price` about 6% below the live price to see the **IGNORE (already pri
 - **Per-payment hard cap** (`MAX_AMOUNT_PER_PAYMENT`, default $0.05): enforced by the x402 client's `spendControls.allowedAssets`. The client refuses to sign anything larger.
 - **Process spend cap** (`SPEND_CAP_USDC`, default $0.50): the app refuses to start new purchases once committed spend would exceed it. Reservations are released when a request fails before settlement.
 - **Test wallet only.** The key lives in a gitignored `.env`. Do not reuse a key that holds real funds.
-- **The web UI binds to 127.0.0.1 by default and runs one verification at a time**, because it spends from your wallet. Setting `HOST=0.0.0.0` makes it public, and the server then **refuses to start without `ACCESS_TOKEN`**. The token gates both spending endpoints (`POST /api/verify` and `POST /api/followup`), which also share the one-at-a-time lock and the spend cap; saved records, follow-ups and the page remain viewable without it.
+- **The web UI binds to 127.0.0.1 by default and runs one purchase at a time** (verifications and follow-ups share one lock and the spend cap), because it spends from your wallet. It binds publicly only when `HOST=0.0.0.0` is set or it detects Render. **There is no login on a public deployment**, so use a separate wallet holding only test USDC you are happy to spend (see "Deploy on Render").
 - Input is validated before any payment; a bad request is rejected with nothing charged.
 - Each result's `signal_hash` is re-checked against `GET /engine/v1/signal/{hash}`, and the record states whether it verified.
 
@@ -155,7 +155,7 @@ For each record it buys the current price through Telegraph (an auto-routed, rec
 npm test
 ```
 
-Covers the decision engine and source agreement, input validation, the three-intent purchase flow against a faked Telegraph, spend-cap accounting, receipt decoding, retry behaviour, outage handling, access-token auth, the replay (including tamper detection and a reproduction of every committed record), and the follow-up (market-hours tagging, once-per-ticker purchases, failure handling, and record-id validation). The purchase-flow tests use a fake network; they do **not** prove live behaviour. Live evidence is in `records/`.
+Covers the decision engine and source agreement, input validation, the three-intent purchase flow against a faked Telegraph, spend-cap accounting, receipt decoding, retry behaviour, outage handling, the replay (including tamper detection and a reproduction of every committed record), and the follow-up (market-hours tagging, once-per-ticker purchases, failure handling, and record-id validation). The purchase-flow tests use a fake network; they do **not** prove live behaviour. Live evidence is in `records/`.
 
 ## Mission
 
@@ -198,10 +198,14 @@ A Render Blueprint is included in [`render.yaml`](render.yaml).
 
 1. Push this repository to GitHub (`.env` is gitignored; never commit a key).
 2. In Render: **New, Blueprint**, and select the repo. Render reads `render.yaml`.
-3. When prompted, set `EVM_PRIVATE_KEY` to a **separate testnet wallet** holding only a little test USDC (fund it at <https://faucet.circle.com>, Base Sepolia). Render generates `ACCESS_TOKEN` for you.
-4. After deploy, open the service's **Environment** tab to read `ACCESS_TOKEN`, open the URL, and paste the token into the "Access token" field to run a verification. Share the token privately with reviewers; the page and saved records are public.
+3. When prompted, set `EVM_PRIVATE_KEY` to a **separate testnet wallet** and fund it with test USDC (<https://faucet.circle.com>, Base Sepolia; no ETH needed).
+4. After deploy, open the service URL. **There is no login:** anyone who opens the site can run a verification, and each run (about $0.03) is paid from that wallet. Only fund it with test USDC you are happy to spend.
 
-Notes: the free tier sleeps when idle (the first request can take about a minute), and its filesystem is ephemeral, so runs made on the live site are lost on restart; the committed `records/` return on every deploy. The process spend cap (`SPEND_CAP_USDC`, $0.30 in the blueprint) also resets on restart.
+**Setting it up by hand instead of the Blueprint.** Create a Web Service (Build `npm install`, Start `npm run serve`) and add these environment variables: `EVM_PRIVATE_KEY` (a separate testnet wallet) and `NODE_VERSION=22`. Optionally `OWN_MINER_IDS=83159274`; everything else has a working default. The server detects Render (`RENDER=true`) and binds `0.0.0.0` on Render's `PORT` by itself. If you see `No open ports detected on 0.0.0.0` in the logs, you are running an older commit that binds only to localhost: push the latest commit, or set `HOST=0.0.0.0` as an environment variable.
+
+**Limits on what a public visitor can spend.** The wallet balance is the real limit. In addition, each run is capped at $0.05 per payment, only one purchase runs at a time, and the server stops buying once it has spent `SPEND_CAP_USDC` since its last restart ($1.00 in the blueprint, about 33 verifications). If reviewers see "Spend cap reached", raise that value or restart the service; if payments fail with a 402, the wallet is out of test USDC.
+
+Notes: the free tier sleeps when idle (the first request can take about a minute), and its filesystem is ephemeral, so runs made on the live site are lost on restart; the committed `records/` return on every deploy. The spend counter also resets on restart.
 
 ## Design decisions: intents evaluated and rejected
 

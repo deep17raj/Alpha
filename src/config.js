@@ -39,9 +39,8 @@ export const config = {
   spendCapUsdc: int(process.env.SPEND_CAP_USDC, 500000),
   ownMinerIds: (process.env.OWN_MINER_IDS || "").split(",").map((s) => s.trim()).filter(Boolean),
   port: int(process.env.PORT, 8787),
-  host: process.env.HOST || "127.0.0.1",
-  accessToken: process.env.ACCESS_TOKEN || "",
-  allowOpen: process.env.ALLOW_PUBLIC_WITHOUT_TOKEN === "1",
+  // Render sets RENDER=true and needs a public bind. Everywhere else stays on loopback unless HOST is set.
+  host: process.env.HOST || (process.env.RENDER ? "0.0.0.0" : "127.0.0.1"),
   recordsDir: join(ROOT, "records"),
   followupsDir: join(ROOT, "followups"),
   networkLabel: NETWORK_LABELS[network] || network,
