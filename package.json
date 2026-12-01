@@ -1,0 +1,24 @@
+{
+  "name": "alpha-intelligence",
+  "version": "0.1.0",
+  "description": "Autonomous pre-trade claim verification agent that buys intelligence through Telegraph (x402) and emits an auditable ACT / WAIT / IGNORE decision.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-wallet.js",
+    "balance": "node scripts/balance.js",
+    "quote": "node src/cli.js quote",
+    "verify": "node src/cli.js verify",
+    "serve": "node src/server.js",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@x402/evm": "^2.32.0",
+    "@x402/fetch": "^2.32.0",
+    "viem": "^2.58.8"
+  }
+}

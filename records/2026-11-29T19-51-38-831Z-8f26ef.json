@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "id": "2026-11-29T19-51-38-831Z-8f26ef",
+  "createdAt": "2026-11-29T19:51:38.833Z",
+  "network": "eip155:84532",
+  "networkLabel": "Base Sepolia (testnet)",
+  "input": {
+    "claim": "Microsoft completed its acquisition of Activision Blizzard",
+    "ticker": "MSFT",
+    "event": "Microsoft completed its acquisition of Activision Blizzard"
+  },
+  "decision": {
+    "action": "WAIT",
+    "confidence": 0.5,
+    "reasons": [
+      "Fact-check returned a verdict outside the documented set; treated as unverified.",
+      "Event resolution: unresolved (still pending).",
+      "Priced-in check skipped: no reference price supplied.",
+      "Decision: WAIT. Evidence is insufficient to commit capital."
+    ]
+  },
+  "signals": {
+    "verdict": null,
+    "outcome": "unresolved",
+    "support": 0,
+    "pricedIn": {
+      "checked": false,
+      "triggered": false,
+      "reason": "no reference price supplied"
+    }
+  },
+  "evidence": [
+    {
+      "leg": "factCheck",
+      "intent": "FACT_CHECK_GENERAL",
+      "ok": true,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "claim": "Microsoft completed its acquisition of Activision Blizzard",
+        "verdict": null,
+        "reasoning": null,
+        "sources": null
+      },
+      "echoedInput": {
+        "claim": "Microsoft completed its acquisition of Activision Blizzard"
+      },
+      "fieldStatus": {
+        "claim": "ok",
+        "verdict": "missing",
+        "reasoning": "missing",
+        "sources": "missing"
+      },
+      "miner": {
+        "id": "9002",
+        "name": "TxLens"
+      },
+      "signalHash": "0xcd2fcb9dd0cd07a1ee0838e679cf273fa84ef6bc60bd0b50e685e666dafc26e6",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 4164,
+      "receipt": {
+        "receiptHash": "0x09a058eede10de2f4480566d5e81869ae57df8820a35632a15ade5ae37920512",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0xdced9c850f912d25fa62f404a4d67112eba6255b3b456739d96effee09dc1021",
+        "settlement": "onchain",
+        "timestamp": 1795981884
+      }
+    },
+    {
+      "leg": "event",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "ok": true,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "event": "Microsoft completed its acquisition of Activision Blizzard",
+        "outcome": "unresolved",
+        "resolved_yes": null,
+        "winner": null,
+        "resolved_at": null,
+        "sources": null
+      },
+      "echoedInput": {
+        "event": "Microsoft completed its acquisition of Activision Blizzard"
+      },
+      "fieldStatus": {
+        "event": "ok",
+        "outcome": "ok",
+        "resolved_yes": "missing",
+        "winner": "missing",
+        "resolved_at": "missing",
+        "sources": "missing"
+      },
+      "miner": {
+        "id": "9002",
+        "name": "TxLens"
+      },
+      "signalHash": "0x09298c542dbfe602115d684b1bca2594895ccefd7dfc7d9d8699399ee3f82cf1",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 10168,
+      "receipt": {
+        "receiptHash": "0x331c61699fc1b74f41d67007967b5092a42506f9348b93869a29f5d0c0f61e6f",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x3aa186c3874f58a24fd51b766de89dee82404c5f106311bf9bdab204c9364b59",
+        "settlement": "onchain",
+        "timestamp": 1795981897
+      }
+    },
+    {
+      "leg": "price",
+      "intent": "STOCK_PRICE_US_EQUITY",
+      "ok": true,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "price_usd": 492.85
+      },
+      "echoedInput": {
+        "ticker": "MSFT"
+      },
+      "fieldStatus": {
+        "price_usd": "ok"
+      },
+      "miner": {
+        "id": "40008",
+        "name": "CNBC Quote AAPL"
+      },
+      "signalHash": "0xb9f7edd2c87a1c147651f25c9cf99c1128c92cb1bf575a2870785c0132e2ae43",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 336,
+      "receipt": {
+        "receiptHash": "0x37d3e015cd6483229a8e3aa1a818b02fb4a1deda59b25d4646499b84587da920",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x1a64490d7371c235f636134049c4ff33249f637511f3e63675cc054a3676b839",
+        "settlement": "onchain",
+        "timestamp": 1795981877
+      }
+    }
+  ],
+  "cost": {
+    "totalUsd": 0.03,
+    "totalUusdc": 30000,
+    "maxAmountPerPayment": 50000
+  },
+  "latencyMs": 25984,
+  "tradesExecuted": false
+}

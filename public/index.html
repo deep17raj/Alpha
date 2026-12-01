@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha Intelligence · Pre-trade claim verification</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232c4799' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f4f5f9; --card:#fff; --line:#e4e7ef; --line2:#d3d8e4; --ink:#141a2e; --muted:#5d6985; --soft:#9aa4b8;
+  --primary:#2c4799; --primary-h:#233b82; --tint:#eef1fa; --tint2:#e2e8f7;
+  --act:#0b7a52; --act-bg:#eef8f3; --act-line:#c2e4d3;
+  --wait:#87580a; --wait-bg:#fdf7e8; --wait-line:#ecd9a9;
+  --ign:#ad2f49; --ign-bg:#fcf0f2; --ign-line:#f0c6ce;
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 ui-sans-serif,Inter,"Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+svg.i{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.125em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px}
+h1,h2,h3,p{margin:0}
+
+/* header (full width) */
+.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top-in{display:flex;align-items:center;gap:16px;padding:0 40px;height:60px}
+.brand{display:flex;align-items:center;gap:11px;margin-right:auto}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:17px}
+.brand b{font-size:15px;font-weight:650;letter-spacing:-.01em}
+.brand span.tl{color:var(--muted);font-size:13px;padding-left:12px;margin-left:2px;border-left:1px solid var(--line2)}
+.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.chip b{color:var(--ink);font-weight:600}
+.chip.btn{cursor:pointer}.chip.btn:hover{border-color:var(--line2);background:var(--bg)}
+.dot{width:7px;height:7px;border-radius:50%;background:#22a06b}
+.meter{width:44px;height:5px;border-radius:9px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--primary);width:0;transition:width .5s}
+@media(max-width:900px){.top-in{padding:0 16px;height:auto;min-height:56px;flex-wrap:wrap;padding-block:10px}.brand span.tl{display:none}}
+
+.page{width:100%;padding:28px 40px 56px;display:grid;gap:22px}
+@media(max-width:900px){.page{padding:18px 16px 40px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.sec-t{font-size:12px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+
+/* composer */
+.c-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px 0;flex-wrap:wrap}
+.c-head h1{font-size:19px;font-weight:650;letter-spacing:-.015em}
+.c-head p{color:var(--muted);margin-top:3px}
+.est{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12.5px;flex-wrap:wrap}
+.est span{display:inline-flex;gap:6px;align-items:center}
+.c-body{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:0;padding:18px 0 0}
+@media(max-width:1100px){.c-body{grid-template-columns:1fr}}
+form{padding:0 24px 24px}
+.examples{padding:0 24px 24px;border-left:1px solid var(--line)}
+@media(max-width:1100px){.examples{border-left:0;border-top:1px solid var(--line);padding-top:18px}}
+label{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.inp{width:100%;height:42px;background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:10px;padding:0 12px;font:inherit}
+.inp::placeholder{color:#aab2c4}
+.inp:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(44,71,153,.15)}
+textarea.inp{height:auto;min-height:118px;padding:10px 12px;resize:vertical;line-height:1.45}
+.frow{display:grid;grid-template-columns:130px 170px 1fr auto;gap:14px;margin-top:16px;align-items:end}
+@media(max-width:760px){.frow{grid-template-columns:1fr 1fr}.frow .dir,.frow .gow{grid-column:1/-1}}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);height:42px;padding:3px;background:var(--bg);border:1px solid var(--line2);border-radius:10px;gap:3px;min-width:190px}
+.seg button{border:0;background:transparent;border-radius:7px;cursor:pointer;color:var(--muted);font-weight:600;font-size:13px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--primary);box-shadow:0 1px 2px rgba(16,24,40,.12)}
+.go{height:42px;border:0;border-radius:10px;padding:0 24px;font-weight:650;font-size:14px;color:#fff;background:var(--primary);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.go:hover:not(:disabled){background:var(--primary-h)}
+.go:disabled{opacity:.75;cursor:progress}
+@media(max-width:760px){.go{width:100%}}
+.hint{font-size:12px;color:var(--soft);margin-top:10px}
+.tools{display:flex;gap:16px;align-items:center;margin-top:10px;flex-wrap:wrap}
+details.adv summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);list-style:none;display:flex;gap:5px;align-items:center}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv[open] summary .i{transform:rotate(90deg)}
+details.adv .adv-b{margin-top:10px}
+.link{background:none;border:0;padding:0;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:600;display:inline-flex;gap:5px;align-items:center}
+.link:hover{color:var(--primary)}
+.err{display:none;gap:9px;align-items:flex-start;margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--ign-bg);border:1px solid var(--ign-line);color:var(--ign);font-size:13px}
+.err.show{display:flex}.err.info{background:var(--wait-bg);border-color:var(--wait-line);color:var(--wait)}
+.kbd{font:11px var(--mono);padding:1px 6px;border-radius:5px;background:var(--bg);border:1px solid var(--line2);color:var(--muted)}
+
+/* examples (right of input) */
+.exlist{display:grid;gap:8px}
+.ex{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 13px;cursor:pointer;align-items:center}
+.ex:hover{border-color:var(--primary);background:var(--tint)}
+.ex .tk{grid-row:1/3;font:700 12px var(--mono);color:var(--primary);background:var(--tint);border-radius:7px;padding:6px 8px;min-width:52px;text-align:center}
+.ex b{font-size:13.5px;font-weight:650}
+.ex small{color:var(--muted);font-size:12.5px;line-height:1.35;grid-column:2}
+
+/* results */
+.rgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+@media(max-width:1100px){.rgrid{grid-template-columns:1fr}}
+.col{display:grid;gap:22px;min-width:0}
+.pad{padding:20px 22px}
+.dec{padding:22px;border-left:4px solid var(--a);background:var(--abg);border-color:var(--aline);border-left-color:var(--a)}
+.dec.ACT{--a:var(--act);--abg:var(--act-bg);--aline:var(--act-line)}.dec.WAIT{--a:var(--wait);--abg:var(--wait-bg);--aline:var(--wait-line)}.dec.IGNORE{--a:var(--ign);--abg:var(--ign-bg);--aline:var(--ign-line)}
+.dec-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.badge{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:750;letter-spacing:.02em;color:var(--a);line-height:1}
+.badge .i{font-size:30px}
+.conf{text-align:right}.conf b{display:block;font-size:26px;line-height:1;color:var(--ink);letter-spacing:-.02em}.conf span{font-size:11.5px;color:var(--muted)}
+.headline{margin-top:10px;color:var(--ink);font-size:14.5px}
+.cbar{height:6px;border-radius:9px;background:rgba(20,26,46,.08);overflow:hidden;margin-top:14px}
+.cbar i{display:block;height:100%;background:var(--a);width:0;transition:width 1s cubic-bezier(.2,.8,.2,1);border-radius:9px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.stat{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.7);border:1px solid var(--aline)}
+.reasons{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.reasons li{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;font-size:14px}
+.rdot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:14px;background:var(--tint);color:var(--primary);margin-top:-2px}
+.rdot.warn{background:var(--wait-bg);color:var(--wait)}
+.reasons li.final{font-weight:650;color:var(--a)}
+.reasons li.final .rdot{background:var(--abg);color:var(--a)}
+.pi{margin-top:18px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.pi .cap{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:12px;gap:8px;flex-wrap:wrap}.pi .cap b{color:var(--ink)}
+.track{position:relative;height:6px;border-radius:9px;background:var(--line2)}
+.zone{position:absolute;top:0;bottom:0;background:var(--ign-line);border-radius:9px;opacity:.9}
+.mark{position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--primary);border:3px solid #fff;box-shadow:0 1px 4px rgba(16,24,40,.3);transform:translateX(-50%);transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.pi .ticks{display:flex;justify-content:space-between;font:10.5px var(--mono);color:var(--soft);margin-top:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:#fff;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink)}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+
+/* timing */
+.gantt{display:grid;gap:12px}
+.g{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;font-size:12.5px}
+.g .nm{color:var(--muted);font-weight:600;display:flex;gap:7px;align-items:center}
+.g .lane{height:14px;border-radius:7px;background:var(--bg);position:relative}
+.g .bar{position:absolute;left:0;top:0;bottom:0;border-radius:7px;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:flex-end;padding-right:7px;color:#fff;font-size:10px;font-weight:700;min-width:42px}
+.axis{display:grid;grid-template-columns:120px 1fr;gap:12px;font:10.5px var(--mono);color:var(--soft)}.axis div{display:flex;justify-content:space-between}
+@media(max-width:520px){.g,.axis{grid-template-columns:1fr}.axis>span{display:none}}
+
+/* evidence */
+.ev{padding:18px 20px}
+.ev+.ev{margin-top:14px}
+.ev.bad{border-color:var(--ign-line)}
+.ev .hd{display:flex;align-items:center;gap:12px}
+.tile{width:36px;height:36px;border-radius:10px;background:var(--tint);color:var(--primary);display:grid;place-items:center;font-size:17px;flex:none}
+.ev .nm{font-weight:650;font-size:14.5px;line-height:1.25}
+.ev .intent{font:11.5px var(--mono);color:var(--soft)}
+.ev .hd .grow{flex:1;min-width:0}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.tag.ok{background:var(--act-bg);color:var(--act);border-color:var(--act-line)}.tag.bad{background:var(--ign-bg);color:var(--ign);border-color:var(--ign-line)}.tag.warn{background:var(--wait-bg);color:var(--wait);border-color:var(--wait-line)}
+.val{margin:14px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.val .big{font-size:24px;font-weight:750;letter-spacing:-.02em}
+.val .why{font-size:13px;color:var(--muted);flex-basis:100%}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:560px){.kv{grid-template-columns:1fr}}
+.kv .k{font-size:11.5px;color:var(--soft);font-weight:600;margin-bottom:2px}
+.kv .v{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:13px;min-width:0}
+.mono{font-family:var(--mono);font-size:12px;word-break:break-all}
+.cp{border:0;background:transparent;color:var(--soft);cursor:pointer;padding:2px 4px;border-radius:6px;font-size:13px}.cp:hover{color:var(--primary)}
+a.lnk{color:var(--primary);text-decoration:none;display:inline-flex;gap:5px;align-items:center}a.lnk:hover{text-decoration:underline}
+details.raw{margin-top:12px}details.raw summary{cursor:pointer;font-size:12px;color:var(--muted)}
+details.raw pre{margin:8px 0 0;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font:11.5px/1.5 var(--mono);overflow:auto;max-height:190px;color:var(--muted)}
+
+/* running */
+.pipe{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:800px){.pipe{grid-template-columns:1fr}}
+.step{padding:16px 18px;position:relative;overflow:hidden}
+.step .top{display:flex;align-items:center;gap:12px}
+.step .state{margin-left:auto;font-size:19px;display:grid;place-items:center;color:var(--soft)}
+.step.ok .state{color:var(--act)}.step.fail .state{color:var(--ign)}.step.fail{border-color:var(--ign-line)}.step.ok{border-color:var(--act-line)}
+.step .meta{margin-top:12px;font-size:12.5px;color:var(--muted);min-height:36px}.step .meta b{color:var(--ink)}
+.step.run::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--primary);animation:slide 1.2s linear infinite;transform-origin:left}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--primary);animation:rot .8s linear infinite}
+.go .spin{border-color:rgba(255,255,255,.4);border-top-color:#fff}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes slide{0%{transform:scaleX(0)}60%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+.timer{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-top:12px}
+
+/* empty + history */
+.steps3{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+@media(max-width:800px){.steps3{grid-template-columns:1fr}}
+.s3{padding:20px 24px;display:flex;gap:14px;align-items:flex-start}
+.s3+.s3{border-left:1px solid var(--line)}
+@media(max-width:800px){.s3+.s3{border-left:0;border-top:1px solid var(--line)}}
+.s3 .n{width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--primary);display:grid;place-items:center;font-weight:700;font-size:12.5px;flex:none}
+.s3 b{display:block;font-size:14px;margin-bottom:2px}.s3 span{color:var(--muted);font-size:13px}
+.hist{display:grid}
+.hrow{display:grid;grid-template-columns:84px 64px 1fr auto auto;gap:14px;align-items:center;padding:12px 22px;cursor:pointer;text-align:left;width:100%;border:0;background:transparent;border-top:1px solid var(--line)}
+.hrow:first-child{border-top:0}.hrow:hover{background:var(--bg)}
+@media(max-width:700px){.hrow{grid-template-columns:78px 1fr auto;padding:12px 16px}.hrow .tk,.hrow .cs{display:none}}
+.pill{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;text-align:center;border:1px solid}
+.pill.ACT{color:var(--act);background:var(--act-bg);border-color:var(--act-line)}.pill.WAIT{color:var(--wait);background:var(--wait-bg);border-color:var(--wait-line)}.pill.IGNORE{color:var(--ign);background:var(--ign-bg);border-color:var(--ign-line)}
+.hrow .tk{font-weight:700;font-size:13px}
+.hrow .c{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:13px}
+.hrow .cs{font:12px var(--mono);color:var(--soft)}.hrow .tm{font-size:12px;color:var(--soft);white-space:nowrap}
+.h-head{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--line)}
+.h-head .sec-t{margin:0}
+footer{padding:0 40px 30px;color:var(--soft);font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+@media(max-width:900px){footer{padding:0 16px 30px}}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,24px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;transition:.25s;display:flex;gap:8px;align-items:center;z-index:9}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><span class="logo" id="logo"></span><b>Alpha Intelligence</b><span class="tl">Pre-trade claim verification</span></div>
+  <div class="status" id="chips"></div>
+</div></header>
+
+<main class="page" id="main">
+  <section class="card" id="composer">
+    <div class="c-head">
+      <div><h1>Verify a market claim</h1><p>Three paid checks through Telegraph, one auditable decision. No trades are executed.</p></div>
+      <div class="est" id="est"></div>
+    </div>
+    <div class="c-body">
+      <form id="form" novalidate>
+        <label for="claim" id="l-claim"></label>
+        <textarea class="inp" id="claim" maxlength="500" placeholder="e.g. Amazon acquired Whole Foods Market in 2017" required></textarea>
+        <div class="frow">
+          <div><label for="ticker" id="l-ticker"></label><input class="inp" id="ticker" maxlength="8" placeholder="AMZN" autocomplete="off" spellcheck="false" required></div>
+          <div><label for="refPrice" id="l-ref"></label><input class="inp" id="refPrice" type="number" step="any" min="0" placeholder="254.12" inputmode="decimal"></div>
+          <div class="dir"><label id="l-dir"></label>
+            <div class="seg" id="seg" role="group" aria-label="Implied direction">
+              <button type="button" data-v="" aria-pressed="true">Any</button>
+              <button type="button" data-v="up" aria-pressed="false">Up</button>
+              <button type="button" data-v="down" aria-pressed="false">Down</button>
+            </div></div>
+          <div class="gow"><button class="go" id="go" type="submit"></button></div>
+        </div>
+        <div class="hint">Reference price is the price before the news. It turns on the priced-in check. Direction and reference price are optional.</div>
+        <div class="tools">
+          <details class="adv"><summary id="adv-s"></summary><div class="adv-b"><label for="event">Event to resolve</label><input class="inp" id="event" maxlength="500" placeholder="Defaults to the claim text"></div></details>
+          <button class="link" id="clear" type="button"></button>
+        </div>
+        <div class="err" id="err" role="alert"></div>
+      </form>
+      <aside class="examples">
+        <div class="sec-t">Try an example</div>
+        <div class="exlist" id="examples"></div>
+        <div class="hint">Click one to fill the form, then press Verify.</div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="pipeWrap" class="hide" aria-live="polite"></section>
+  <section id="result" class="hide" aria-live="polite"></section>
+  <section id="empty" class="card"></section>
+  <section class="card hide" id="histWrap"><div class="h-head"><div class="sec-t">Recent verifications</div><span style="font-size:12px;color:var(--soft)">Every run is saved as an audit record</span></div><div class="hist" id="hist"></div></section>
+</main>
+<footer id="foot"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const ICONS = {
+  shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+  wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  check:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  tick:'<path d="M20 6 9 17l-5-5"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  xcircle:'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  event:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  trend:'<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  ext:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
+  user:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  chevron:'<path d="m9 18 6-6-6-6"/>',
+  info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>',
+  timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+  lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+  rotate:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+};
+function icon(name, cls = "") {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "i " + cls); s.setAttribute("aria-hidden", "true");
+  s.innerHTML = ICONS[name] || "";
+  return s;
+}
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "href" || k === "target" || k === "rel" || k.startsWith("aria-") || k.startsWith("data-") || k === "type" || k === "style" || k === "title") el.setAttribute(k, v);
+    else el[k] = v;
+  }
+  for (const kid of kids.flat()) { if (kid === null || kid === undefined || kid === false) continue; el.append(kid instanceof Node ? kid : document.createTextNode(String(kid))); }
+  return el;
+}
+const label = (el, ic, text) => { el.replaceChildren(icon(ic), text); };
+const usd = (n, d = 4) => (n === null || n === undefined ? "n/a" : "$" + Number(n).toFixed(d));
+const short = (s, a = 10, b = 8) => (s && s.length > a + b + 3 ? s.slice(0, a) + "…" + s.slice(-b) : s || "n/a");
+let CFG = {}, CURRENT = null, DIR = "";
+
+function toast(msg) { const t = $("toast"); t.replaceChildren(icon("check"), msg); t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1700); }
+async function copy(text, what = "Copied") { try { await navigator.clipboard.writeText(text); toast(what); } catch { toast("Copy not available"); } }
+const copyBtn = (text, what) => { const b = h("button", { class: "cp", type: "button", "aria-label": "Copy" }); b.append(icon("copy")); b.onclick = () => copy(text, what); return b; };
+
+/* ---------- static chrome ---------- */
+$("logo").append(icon("shield"));
+label($("l-claim"), "search", "Market-moving claim");
+label($("l-ticker"), "trend", "Ticker");
+label($("l-ref"), "coins", "Reference price");
+label($("l-dir"), "trend", "Implied direction");
+$("adv-s").replaceChildren(icon("chevron"), "Advanced options");
+$("clear").append(icon("rotate"), "Clear form");
+$("clear").onclick = () => { for (const id of ["claim", "ticker", "refPrice", "event"]) $(id).value = ""; $("err").classList.remove("show"); $("claim").focus(); };
+const EXAMPLES = [
+  ["Amazon acquired Whole Foods", "Amazon acquired Whole Foods Market in 2017", "AMZN"],
+  ["Nvidia headquarters", "Nvidia is headquartered in Santa Clara, California", "NVDA"],
+  ["Apple headquarters", "Apple Inc. is headquartered in Cupertino, California", "AAPL"],
+];
+for (const [title, claim, ticker] of EXAMPLES) {
+  const b = h("button", { class: "ex", type: "button" }, h("span", { class: "tk" }, ticker), h("b", {}, title), h("small", {}, claim));
+  b.onclick = () => { $("claim").value = claim; $("ticker").value = ticker; $("go").focus(); toast("Example loaded. Press Verify."); };
+  $("examples").append(b);
+}
+document.querySelectorAll("#seg button").forEach((b) => b.onclick = () => { DIR = b.dataset.v; document.querySelectorAll("#seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+function resetGo() { $("go").disabled = false; $("go").replaceChildren(icon("play"), "Verify claim"); }
+resetGo();
+$("est").append(h("span", {}, icon("coins"), "About $0.03 per run"), h("span", {}, icon("timer"), "10 to 45 s"), h("span", {}, h("span", { class: "kbd" }, "Ctrl"), " + ", h("span", { class: "kbd" }, "Enter")));
+
+function renderChips() {
+  const c = $("chips"); c.replaceChildren();
+  const pct = CFG.spendCapUsdc ? Math.min(100, (CFG.committedUsdc / CFG.spendCapUsdc) * 100) : 0;
+  c.append(h("span", { class: "chip" }, h("span", { class: "dot" }), h("b", {}, CFG.network || "…")));
+  const w = h("button", { class: "chip btn", type: "button", title: "Copy wallet address" }, icon("wallet"), h("b", {}, CFG.wallet ? short(CFG.wallet, 6, 4) : (CFG.walletError || "no wallet")));
+  if (CFG.wallet) w.onclick = () => copy(CFG.wallet, "Wallet address copied");
+  c.append(w, h("span", { class: "chip", title: "Spend this session against the cap" }, icon("coins"), h("b", {}, usd(CFG.committedUsdc / 1e6, 2)), "/ " + usd(CFG.spendCapUsdc / 1e6, 2), h("span", { class: "meter" }, Object.assign(h("i"), { style: "width:" + pct + "%" }))),
+    h("span", { class: "chip", title: "The x402 client refuses to sign any payment above this" }, icon("lock"), "Max per payment ", h("b", {}, usd(CFG.maxPaymentUsdc / 1e6, 2))));
+}
+async function loadConfig() { try { CFG = await (await fetch("/api/config")).json(); } catch { CFG = {}; } renderChips(); }
+
+/* ---------- pipeline ---------- */
+const LEG_META = {
+  factCheck: ["Fact-check", "search", "FACT_CHECK_GENERAL", "#2c4799"],
+  event: ["Event resolution", "event", "EVENT_OUTCOME_RESOLUTION_GENERAL", "#5f74bd"],
+  price: ["Live price", "trend", "STOCK_PRICE_US_EQUITY", "#98a8d8"],
+};
+let timerId = null;
+function buildPipe() {
+  const wrap = $("pipeWrap"); wrap.classList.remove("hide"); wrap.replaceChildren();
+  const pipe = h("div", { class: "pipe" });
+  for (const [k, [name, ic, intent]] of Object.entries(LEG_META)) {
+    const st = h("div", { class: "state" }); st.append(h("span", { class: "spin" }));
+    pipe.append(h("div", { class: "card step run", id: "step-" + k },
+      h("div", { class: "top" }, h("span", { class: "tile" }, icon(ic)), h("div", {}, h("div", { class: "nm", style: "font-weight:650" }, name), h("div", { class: "intent", style: "font:11px var(--mono);color:var(--soft)" }, intent)), st),
+      h("div", { class: "meta" }, "Buying intelligence through x402…")));
+  }
+  const t0 = Date.now();
+  clearInterval(timerId); timerId = setInterval(() => { const e = $("elapsed"); if (e) e.textContent = ((Date.now() - t0) / 1000).toFixed(1) + " s elapsed"; }, 100);
+  wrap.append(pipe, h("div", { class: "timer" }, icon("timer"), h("span", { id: "elapsed" }, "0.0 s elapsed")));
+}
+function legDone(ev) {
+  const el = $("step-" + ev.leg); if (!el) return;
+  el.classList.remove("run"); el.classList.add(ev.ok ? "ok" : "fail");
+  el.querySelector(".state").replaceChildren(icon(ev.ok ? "check" : "xcircle"));
+  const m = el.querySelector(".meta"); m.replaceChildren();
+  if (ev.ok) m.append(h("div", {}, "via ", h("b", {}, ev.miner || "miner")), h("div", {}, usd(ev.costUsd), " · ", ev.durationMs ? (ev.durationMs / 1000).toFixed(1) + " s" : ""));
+  else m.append(h("div", { style: "color:var(--ign)" }, ev.error || "failed"));
+}
+function stopTimer() { clearInterval(timerId); }
+
+/* ---------- result ---------- */
+const DECICON = { ACT: "check", WAIT: "clock", IGNORE: "ban" };
+const HEAD = { ACT: "Claim substantiated and not yet priced in.", WAIT: "Not enough evidence to commit capital." };
+function headline(r) {
+  if (r.decision.action !== "IGNORE") return HEAD[r.decision.action];
+  if (r.signals?.pricedIn?.triggered) return "The asset has already repriced, so the information is no longer an edge.";
+  if (r.signals?.outcome === "no") return "The underlying event is reported as not having happened.";
+  return "The claim is not substantiated.";
+}
+function pricedBar(p) {
+  if (!p || !p.checked) return null;
+  const max = Math.max(10, Math.abs(p.movePct) * 1.25), thr = p.thresholdPct;
+  const pos = (v) => 50 + (v / (2 * max)) * 100;
+  const mark = h("div", { class: "mark", style: "left:50%" });
+  setTimeout(() => { mark.style.left = pos(p.movePct) + "%"; }, 60);
+  return h("div", { class: "pi" },
+    h("div", { class: "cap" }, h("span", {}, "Price vs reference ", h("b", {}, usd(p.refPrice, 2)), " → ", h("b", {}, usd(p.priceUsd, 2))), h("span", {}, h("b", {}, (p.movePct > 0 ? "+" : "") + p.movePct + "%"), " (threshold ±" + thr + "%)")),
+    h("div", { class: "track" }, h("div", { class: "zone", style: `left:0;width:${pos(-thr)}%` }), h("div", { class: "zone", style: `left:${pos(thr)}%;right:0` }), mark),
+    h("div", { class: "ticks" }, h("span", {}, "-" + max.toFixed(0) + "%"), h("span", {}, "0%"), h("span", {}, "+" + max.toFixed(0) + "%")));
+}
+const VCOL = { true: "var(--act)", "mostly true": "var(--act)", mixed: "var(--wait)", unverified: "var(--wait)", misleading: "var(--ign)", "mostly false": "var(--ign)", false: "var(--ign)", yes: "var(--act)", no: "var(--ign)", unresolved: "var(--wait)" };
+function evidenceCard(e) {
+  const [name, ic] = LEG_META[e.leg] || [e.intent, "info"];
+  const card = h("div", { class: "card ev" + (e.ok ? "" : " bad") });
+  const hd = h("div", { class: "hd" }, h("span", { class: "tile" }, icon(ic)), h("div", { class: "grow" }, h("div", { class: "nm" }, name), h("div", { class: "intent" }, e.intent)));
+  if (e.retriedSequentially) hd.append(h("span", { class: "tag warn" }, "retried"));
+  if (e.ownMiner) hd.append(h("span", { class: "tag bad", title: "Disclosed: this miner is operated by the app's authors" }, icon("user"), "authors' miner"));
+  hd.append(h("span", { class: "tag " + (e.ok ? "ok" : "bad") }, icon(e.ok ? "tick" : "x"), e.ok ? "Purchased" : "Failed"));
+  card.append(hd);
+  const r = e.result || {}, val = h("div", { class: "val" });
+  if (e.leg === "factCheck" && r.verdict) { val.append(h("span", { class: "big", style: `color:${VCOL[String(r.verdict).toLowerCase()] || "var(--ink)"}` }, r.verdict)); if (r.reasoning) val.append(h("span", { class: "why" }, r.reasoning)); }
+  else if (e.leg === "event" && r.outcome) val.append(h("span", { class: "big", style: `color:${VCOL[String(r.outcome).toLowerCase()] || "var(--ink)"}` }, String(r.outcome).toUpperCase()));
+  else if (e.leg === "price" && r.price_usd !== undefined && r.price_usd !== null) val.append(h("span", { class: "big" }, usd(r.price_usd, 2)));
+  else val.append(h("span", { class: "why", style: "color:var(--ign)" }, e.error || "No usable result"));
+  card.append(val);
+  const kv = h("div", { class: "kv" });
+  const item = (k, ...v) => kv.append(h("div", {}, h("div", { class: "k" }, k), h("div", { class: "v" }, ...v)));
+  if (e.miner?.name) item("Miner", h("b", {}, e.miner.name), h("span", { class: "mono", style: "color:var(--soft)" }, "#" + e.miner.id));
+  item("Cost and latency", usd(e.costUsd), e.durationMs ? h("span", { style: "color:var(--muted)" }, "· " + (e.durationMs / 1000).toFixed(1) + " s") : "");
+  if (e.signalHash) item("Signal hash", h("span", { class: "mono" }, short(e.signalHash)), copyBtn(e.signalHash, "Signal hash copied"),
+    e.signalVerified === null ? "" : h("span", { class: "tag " + (e.signalVerified ? "ok" : "bad") }, icon(e.signalVerified ? "tick" : "x"), e.signalVerified ? "verified" : "not verified"));
+  if (e.receipt?.receiptHash) item("Receipt", h("span", { class: "mono" }, short(e.receipt.receiptHash)), copyBtn(e.receipt.receiptHash, "Receipt hash copied"));
+  if (e.receipt?.txHash) {
+    const url = CFG.explorerTx ? CFG.explorerTx + encodeURIComponent(e.receipt.txHash) : null;
+    item("Settlement transaction", url ? h("a", { class: "lnk mono", href: url, target: "_blank", rel: "noopener noreferrer" }, short(e.receipt.txHash), icon("ext")) : h("span", { class: "mono" }, short(e.receipt.txHash)));
+  }
+  card.append(kv);
+  if (e.result) card.append(h("details", { class: "raw" }, h("summary", {}, "Raw miner response"), h("pre", {}, JSON.stringify({ result: e.result, echoedInput: e.echoedInput, fieldStatus: e.fieldStatus }, null, 2))));
+  return card;
+}
+function timing(r) {
+  const ev = r.evidence.filter((e) => e.durationMs);
+  if (!ev.length) return null;
+  const end = Math.max(1000, Math.ceil(Math.max(...ev.map((e) => e.durationMs)) / 1000) * 1000);
+  const g = h("div", { class: "gantt" });
+  for (const e of r.evidence) {
+    const [name, ic, , col] = LEG_META[e.leg] || [e.intent, "info", "", "#2c4799"];
+    const bar = h("div", { class: "bar", style: `background:${e.ok ? col : "var(--ign)"}` }, e.durationMs ? (e.durationMs / 1000).toFixed(1) + " s" : "");
+    setTimeout(() => { bar.style.width = (e.durationMs ? Math.max(8, (e.durationMs / end) * 100) : 0) + "%"; }, 80);
+    g.append(h("div", { class: "g" }, h("span", { class: "nm" }, icon(ic), name), h("div", { class: "lane" }, bar)));
+  }
+  g.append(h("div", { class: "axis" }, h("span"), h("div", {}, h("span", {}, "0 s"), h("span", {}, (end / 2000).toFixed(1) + " s"), h("span", {}, (end / 1000).toFixed(0) + " s"))));
+  return g;
+}
+function summaryText(r) {
+  return `Alpha Intelligence · ${r.decision.action} (${Math.round(r.decision.confidence * 100)}% confidence)\nClaim: ${r.input.claim}\nTicker: ${r.input.ticker}${r.input.refPrice ? ` · reference ${r.input.refPrice}` : ""}\n` +
+    r.decision.reasons.map((x) => "- " + x).join("\n") + `\nCost: ${usd(r.cost.totalUsd)} across ${r.evidence.length} Telegraph purchases on ${r.networkLabel}\nRecord: ${r.id}`;
+}
+function download(r) { const a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(r, null, 2)], { type: "application/json" })) }); a.download = r.id + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 500); }
+function reasonRow(t) {
+  const fin = t.startsWith("Decision:");
+  const warn = /unavailable|skipped|could not|no usable|reduced/i.test(t);
+  return h("li", { class: fin ? "final" : "" }, h("span", { class: "rdot" + (warn ? " warn" : "") }, icon(fin ? "shield" : warn ? "alert" : "info")), h("span", {}, t.replace(/^Decision: /, "")));
+}
+function render(r) {
+  CURRENT = r; stopTimer();
+  try { history.replaceState(null, "", "#" + r.id); } catch {}
+  $("empty").classList.add("hide"); const root = $("result"); root.classList.remove("hide"); root.replaceChildren();
+  const a = r.decision.action, conf = Math.round(r.decision.confidence * 100);
+  const cb = h("i"); setTimeout(() => { cb.style.width = conf + "%"; }, 80);
+  const dec = h("div", { class: "card dec " + a },
+    h("div", { class: "dec-top" }, h("div", { class: "badge" }, icon(DECICON[a]), a), h("div", { class: "conf" }, h("b", {}, conf + "%"), h("span", {}, "confidence"))),
+    h("p", { class: "headline" }, headline(r)), h("div", { class: "cbar" }, cb),
+    h("div", { class: "stats" }, h("span", { class: "stat" }, icon("coins"), "Cost " + usd(r.cost.totalUsd)), h("span", { class: "stat" }, icon("timer"), (r.latencyMs / 1000).toFixed(1) + " s"),
+      h("span", { class: "stat" }, icon("lock"), "Trades executed: " + (r.tradesExecuted ? "yes" : "none")), h("span", { class: "stat" }, icon("globe"), r.networkLabel)));
+  const why = h("div", { class: "card pad dec-ctx " + a, style: "--a:var(--" + (a === "ACT" ? "act" : a === "WAIT" ? "wait" : "ign") + ")" },
+    h("div", { class: "sec-t" }, "Why this decision"), h("ul", { class: "reasons" }, r.decision.reasons.map(reasonRow)), pricedBar(r.signals?.pricedIn),
+    h("div", { class: "acts" }, h("button", { class: "btn", type: "button", onclick: () => copy(summaryText(r), "Summary copied") }, icon("copy"), "Copy summary"), h("button", { class: "btn", type: "button", onclick: () => download(r) }, icon("download"), "Download audit JSON")));
+  const left = h("div", { class: "col" }, dec, why);
+  const tm = timing(r); if (tm) left.append(h("div", { class: "card pad" }, h("div", { class: "sec-t" }, "Response time"), h("p", { style: "color:var(--muted);font-size:12.5px;margin:-4px 0 14px" }, "The three purchases run in parallel. Each bar is that leg's measured response time."), tm));
+  const right = h("div", {}, h("div", { class: "sec-t" }, "Evidence purchased through Telegraph"), r.evidence.map(evidenceCard));
+  if (r.disclosure?.legsAnsweredByAuthorsMiner > 0) right.append(h("div", { class: "err show info" }, icon("alert"), `${r.disclosure.legsAnsweredByAuthorsMiner} leg(s) were answered by a miner operated by this app's authors (disclosed).`));
+  root.append(h("div", { class: "rgrid" }, left, right));
+  if (!location.hash || document.activeElement?.id === "go" || $("go").disabled) root.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+/* ---------- history ---------- */
+function ago(iso) { const s = (Date.now() - new Date(iso)) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + " min ago" : s < 86400 ? Math.floor(s / 3600) + " h ago" : new Date(iso).toLocaleDateString(); }
+async function loadHistory() {
+  let recs = []; try { recs = await (await fetch("/api/records")).json(); } catch {}
+  if (!CURRENT && location.hash.length > 1) { const hit = recs.find((x) => x.id === decodeURIComponent(location.hash.slice(1))); if (hit) render(hit); }
+  const list = $("hist"); list.replaceChildren();
+  $("histWrap").classList.toggle("hide", recs.length === 0);
+  for (const r of recs) {
+    const row = h("button", { class: "hrow", type: "button" }, h("span", { class: "pill " + r.decision.action }, r.decision.action), h("span", { class: "tk" }, r.input.ticker), h("span", { class: "c" }, r.input.claim), h("span", { class: "cs" }, usd(r.cost?.totalUsd, 2)), h("span", { class: "tm" }, ago(r.createdAt)));
+    row.onclick = () => { render(r); $("pipeWrap").classList.add("hide"); window.scrollTo({ top: $("composer").offsetHeight + 60, behavior: "smooth" }); };
+    list.append(row);
+  }
+}
+(function buildEmpty() {
+  const s = (n, t, d) => h("div", { class: "s3" }, h("span", { class: "n" }, n), h("div", {}, h("b", {}, t), h("span", {}, d)));
+  $("empty").append(h("div", { class: "steps3" }, s("1", "Is the claim true?", "A fact-check verdict from the top-ranked miner."), s("2", "Did the event happen?", "Resolved yes, no, or still pending."), s("3", "Is it already priced in?", "The live price against your reference mark.")));
+})();
+$("foot").append(icon("lock"), "Testnet only. Each result is a provenance-and-confidence record about a claim, not a verdict on a live event and not investment advice.");
+
+/* ---------- submit ---------- */
+function showErr(msg) { const e = $("err"); e.replaceChildren(icon("alert"), h("span", {}, msg)); e.classList.add("show"); }
+async function submit(ev) {
+  ev?.preventDefault(); $("err").classList.remove("show");
+  const body = { claim: $("claim").value, ticker: $("ticker").value, event: $("event").value, refPrice: $("refPrice").value, direction: DIR };
+  $("go").disabled = true; $("go").replaceChildren(h("span", { class: "spin" }), "Buying intelligence…");
+  $("empty").classList.add("hide"); $("result").classList.add("hide"); buildPipe();
+  $("pipeWrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  try {
+    const res = await fetch("/api/verify?stream=1", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); throw new Error(j.error || "Request failed (" + res.status + ")"); }
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "", done = false;
+    while (true) {
+      const { value, done: fin } = await reader.read(); if (fin) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue;
+        const m = JSON.parse(line);
+        if (m.type === "leg") legDone(m);
+        else if (m.type === "done") { done = true; render(m.record); $("pipeWrap").classList.add("hide"); }
+        else if (m.type === "error") throw new Error(m.error + (m.chargedAnything === false ? " (nothing was charged)" : ""));
+      }
+    }
+    if (!done) throw new Error("The connection ended before a decision arrived.");
+    loadConfig(); loadHistory();
+  } catch (e) {
+    stopTimer(); $("pipeWrap").classList.add("hide"); if (!CURRENT) $("empty").classList.remove("hide"); else $("result").classList.remove("hide");
+    showErr(e.message);
+  } finally { resetGo(); }
+}
+$("form").addEventListener("submit", submit);
+document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !$("go").disabled) submit(); });
+loadConfig(); loadHistory();
+</script>
+</body>
+</html>

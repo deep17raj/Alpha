@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "id": "2026-11-29T19-53-38-339Z-d6a345",
+  "createdAt": "2026-11-29T19:53:38.340Z",
+  "network": "eip155:84532",
+  "networkLabel": "Base Sepolia (testnet)",
+  "input": {
+    "claim": "Tesla has permanently ceased all vehicle production worldwide",
+    "ticker": "TSLA",
+    "event": "Tesla has permanently ceased all vehicle production worldwide",
+    "refPrice": 400,
+    "direction": "down"
+  },
+  "decision": {
+    "action": "IGNORE",
+    "confidence": 0.85,
+    "reasons": [
+      "Fact-check unavailable (miner returned no usable verdict (missing)), so the claim is unverified.",
+      "Event resolution: no (contradicted).",
+      "Price moved 0% vs reference 400 (threshold 3%), direction down.",
+      "Decision: IGNORE. The underlying event is reported as not having happened."
+    ]
+  },
+  "signals": {
+    "verdict": null,
+    "outcome": "no",
+    "support": 0,
+    "pricedIn": {
+      "checked": true,
+      "triggered": false,
+      "movePct": 0,
+      "thresholdPct": 3,
+      "refPrice": 400,
+      "priceUsd": 400
+    }
+  },
+  "evidence": [
+    {
+      "leg": "factCheck",
+      "intent": "FACT_CHECK_GENERAL",
+      "ok": false,
+      "error": "miner returned no usable verdict (missing)",
+      "retriedSequentially": false,
+      "result": {
+        "claim": "Tesla has permanently ceased all vehicle production worldwide",
+        "verdict": null,
+        "reasoning": null,
+        "sources": null
+      },
+      "echoedInput": {
+        "claim": "Tesla has permanently ceased all vehicle production worldwide"
+      },
+      "fieldStatus": {
+        "claim": "ok",
+        "verdict": "missing",
+        "reasoning": "missing",
+        "sources": "missing"
+      },
+      "miner": {
+        "id": "9002",
+        "name": "TxLens"
+      },
+      "signalHash": "0xa7f0127b409ffc5073f8b401f11539d3b9be276ecfa88fce3209d83eb91a75a9",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 4129,
+      "receipt": {
+        "receiptHash": "0xc3af008f502ea63c66a34f6d69cf89297cef79a0a73eb57ca212febb51504dda",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0x67369294889a01a8d01a268d89f4a84d698e601d6c0f506006c6248551b8d059",
+        "settlement": "onchain",
+        "timestamp": 1795982016
+      }
+    },
+    {
+      "leg": "event",
+      "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+      "ok": true,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "event": "Tesla has permanently ceased all vehicle production worldwide",
+        "outcome": "no",
+        "resolved_yes": false,
+        "winner": null,
+        "resolved_at": "November 29, 2026",
+        "sources": null
+      },
+      "echoedInput": {
+        "event": "Tesla has permanently ceased all vehicle production worldwide"
+      },
+      "fieldStatus": {
+        "event": "ok",
+        "outcome": "ok",
+        "resolved_yes": "ok",
+        "winner": "missing",
+        "resolved_at": "ok",
+        "sources": "missing"
+      },
+      "miner": {
+        "id": "9002",
+        "name": "TxLens"
+      },
+      "signalHash": "0x70fc499b94ecc0fdf38e11731d3196861a79d2e4d9591bee70bf900ccfd9fbe2",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 3677,
+      "receipt": {
+        "receiptHash": "0x3efff3f8ecb46bcd24c83adf8f7ba082d52f9ba4190353e79fa38bcba37f7dc1",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0xe68edeb685f4d3dc5dff35e909fad6657524bb96da6cf17030bdfdedf6dc2a68",
+        "settlement": "onchain",
+        "timestamp": 1795982015
+      }
+    },
+    {
+      "leg": "price",
+      "intent": "STOCK_PRICE_US_EQUITY",
+      "ok": true,
+      "error": null,
+      "retriedSequentially": false,
+      "result": {
+        "price_usd": 400
+      },
+      "echoedInput": {
+        "ticker": "TSLA"
+      },
+      "fieldStatus": {
+        "price_usd": "ok"
+      },
+      "miner": {
+        "id": "40008",
+        "name": "CNBC Quote AAPL"
+      },
+      "signalHash": "0x0fe71e7befa1f2cccac62682cc6b697d434e93820e9e58f2269fac8c80b468f7",
+      "signalVerified": true,
+      "costUsd": 0.01,
+      "durationMs": 752,
+      "receipt": {
+        "receiptHash": "0x6d96e8501e1fb0d8bd100109db1f79804000e403c5a98dbdea6bde10ea5de053",
+        "rail": "x402",
+        "payer": "0x0eaa767d70d81ddd4ab3acd901dda2d504c3aa38",
+        "amountUusdc": "10000",
+        "chain": "eip155:84532",
+        "txHash": "0xeae7a2f6a82403e4c7760abc58f357db7ac86f7804533f4b0de3ad9d98b039b0",
+        "settlement": "onchain",
+        "timestamp": 1795982008
+      }
+    }
+  ],
+  "cost": {
+    "totalUsd": 0.03,
+    "totalUusdc": 30000,
+    "maxAmountPerPayment": 50000
+  },
+  "latencyMs": 14829,
+  "tradesExecuted": false
+}
